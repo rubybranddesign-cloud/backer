@@ -1179,7 +1179,7 @@
                             <span>網址</span>
                         </label>
                         <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-0 bg-[#F5F5F7] rounded-2xl px-3.5 py-2.5 ring-1 ring-[rgba(41,37,38,0.08)] focus-within:ring-2 focus-within:ring-[#C18683]/40 focus-within:bg-white transition-all min-w-0">
-                            <span class="text-[11px] text-[#86868B] font-mono select-none shrink-0">.../e-line-card-share/</span>
+                            <span class="text-[11px] text-[#86868B] font-mono select-none shrink-0">.../share/</span>
                             <input id="custom-url-input" v-model="profile.customUrl" :disabled="isReadOnlyMember" type="text" class="flex-1 w-full min-w-0 text-sm font-semibold py-0.5 outline-none bg-transparent text-[#292526] placeholder-[#A1A1A6] disabled:cursor-not-allowed disabled:opacity-60" placeholder="請輸入英文或數字組合">
                         </div>
                         <p class="text-[11px] text-[#86868B] mt-2.5 leading-relaxed">設定後將取代會員編號成為公開短網址。</p>
@@ -2799,7 +2799,7 @@
             const targetId = getActiveMemberId();
             const name = profile.value.name || getActiveMemberName() || "我";
             const customPath = profile.value.customUrl || targetId;
-            const cardUrl = "https://rubybranddesign-cloud.github.io/e-line-card-share/" + customPath + "/";
+            const cardUrl = "https://rubybranddesign-cloud.github.io/share/" + customPath + "/";
             const introText = "哈囉！這是「" + name + "」的電子名片，請點擊連結查看：";
             const fullText = introText + "\n" + cardUrl;
             if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -3791,14 +3791,16 @@
 
         const handleRegister = async () => {
             isLoading.value = true;
+            isRegSuccess.value = false;
             try {
                 const res = await apiCall({ action: 'register', ...regForm.value });
-                if(res.status === 'success') { 
-                    isRegSuccess.value = true; 
-                    regForm.value = { name: '', email: '', referrer: '' }; 
+                if (res && res.status === 'success') {
+                    isRegSuccess.value = true;
+                    regForm.value = { name: '', email: '', referrer: '' };
                 } else {
-                    showToast('註冊失敗', 'error');
+                    showToast((res && res.message) ? res.message : '註冊失敗，請稍後再試', 'error', 4500);
                 }
+            } catch (e) {
             } finally { isLoading.value = false; }
         };
 
@@ -4608,7 +4610,7 @@
             if (!currentUser.value) return;
             const targetId = getActiveMemberId();
             const customPath = profile.value.customUrl ? profile.value.customUrl : targetId;
-            const shareUrl = 'https://rubybranddesign-cloud.github.io/e-line-card-share/' + customPath + '/';
+            const shareUrl = 'https://rubybranddesign-cloud.github.io/share/' + customPath + '/';
             const shareText = '哈囉！這是「' + (profile.value.name || getActiveMemberName()) + '」的電子名片，請點擊連結查看：\n' + shareUrl;
             
             try {
