@@ -46,13 +46,12 @@
       box-sizing: border-box;
     }
 
+    html {
+      background-color: #EAE5E3;
+    }
+
     html, body {
       font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter', 'Noto Sans TC', sans-serif;
-      background-image: url('https://drive.google.com/thumbnail?id=13vLMiDFzhmderx31P6UvMuUT4NONCdps&sz=w1000');
-      background-size: cover;
-      background-position: center;
-      background-repeat: no-repeat;
-      background-attachment: fixed;
       color: var(--ruby-ink);
       line-height: 1.55;
       letter-spacing: 0.01em;
@@ -67,20 +66,38 @@
       word-break: break-word;
     }
 
+    body {
+      background-color: transparent;
+      position: relative;
+      isolation: isolate;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-color: #EAE5E3;
+      background-image: url('https://drive.google.com/thumbnail?id=13vLMiDFzhmderx31P6UvMuUT4NONCdps&sz=w1000');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      transform: translate3d(0, 0, 0);
+    }
+
     [v-cloak] { display: none !important; }
 
     .glass-panel {
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: saturate(180%) blur(24px);
-      -webkit-backdrop-filter: saturate(180%) blur(24px);
-      border: 1px solid rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.85);
       border-radius: 28px;
-      box-shadow: var(--apple-shadow-modal);
+      box-shadow: 0 18px 42px rgba(41, 37, 38, 0.14), 0 0 0 1px rgba(41, 37, 38, 0.04);
     }
 
     .apple-shell {
       background: var(--apple-canvas);
-      box-shadow: 0 24px 64px rgba(41, 37, 38, 0.12), 0 0 0 1px rgba(41, 37, 38, 0.04);
+      box-shadow: 0 14px 36px rgba(41, 37, 38, 0.09), 0 0 0 1px rgba(41, 37, 38, 0.04);
     }
 
     .apple-panel {
@@ -336,13 +353,71 @@
       flex-direction: column;
     }
 
-    .toast-enter-active, .toast-leave-active { transition: all 0.35s var(--apple-ease); }
-    .toast-enter-from, .toast-leave-to { opacity: 0; transform: translate(-50%, -14px) scale(0.98); }
+    .toast-enter-active, .toast-leave-active {
+      transition: opacity 0.22s var(--apple-ease), transform 0.22s var(--apple-ease);
+      will-change: opacity, transform;
+    }
+    .toast-enter-from, .toast-leave-to { opacity: 0; transform: translate(-50%, -12px) scale(0.98); }
     .toast-enter-to, .toast-leave-from { opacity: 1; transform: translate(-50%, 0) scale(1); }
-    .fade-enter-active, .fade-leave-active { transition: opacity 0.28s var(--apple-ease); }
+
+    .fade-enter-active, .fade-leave-active {
+      transition: opacity 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity;
+    }
     .fade-enter-from, .fade-leave-to { opacity: 0; }
-    .slide-down-enter-active, .slide-down-leave-active { transition: all 0.25s var(--apple-ease); }
-    .slide-down-enter-from, .slide-down-leave-to { opacity: 0; transform: translateY(-8px); }
+    .fade-enter-active > div, .fade-leave-active > div {
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform, opacity;
+    }
+    .fade-enter-from > div { transform: translate3d(0, 10px, 0) scale(0.985); }
+    .fade-leave-to > div { transform: translate3d(0, 6px, 0) scale(0.99); }
+
+    .slide-down-enter-active, .slide-down-leave-active {
+      transition: opacity 0.16s var(--apple-ease), transform 0.16s var(--apple-ease);
+      will-change: opacity, transform;
+    }
+    .slide-down-enter-from, .slide-down-leave-to { opacity: 0; transform: translate3d(0, -6px, 0); }
+
+    #app .backdrop-blur-xl,
+    #app .backdrop-blur-md,
+    #app .backdrop-blur-sm {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+
+    #app .bg-white\/85.backdrop-blur-xl,
+    #app .bg-white\/90.backdrop-blur-xl {
+      background-color: rgba(255, 255, 255, 0.96) !important;
+      transform: translate3d(0, 0, 0);
+    }
+
+    #app .bg-white\/80.backdrop-blur-sm {
+      background-color: rgba(255, 255, 255, 0.92) !important;
+    }
+
+    #app .fixed.inset-0.backdrop-blur-md {
+      transform: translate3d(0, 0, 0);
+    }
+
+    #app a[aria-label="加入露比設計官方 LINE"] {
+      filter: none !important;
+      box-shadow: 0 8px 20px rgba(41, 37, 38, 0.22);
+      transform: translate3d(0, 0, 0);
+      will-change: transform;
+    }
+
+    #app button,
+    #app a,
+    #app select {
+      touch-action: manipulation;
+    }
+
+    @media (hover: none) {
+      .apple-card-hover:hover {
+        transform: none;
+        box-shadow: var(--apple-shadow);
+      }
+    }
     .cropper-view-box, .cropper-face { border-radius: 50%; }
 
     .color-grid-matrix { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
@@ -364,6 +439,98 @@
     }
     .enterprise-tab-btn { white-space: nowrap; flex-shrink: 0; }
     .overview-table th { white-space: nowrap; }
+
+    .apple-perm-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 152px;
+    }
+    .apple-perm-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .apple-perm-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--apple-muted);
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      width: 28px;
+      flex-shrink: 0;
+    }
+    .apple-perm-select-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 118px;
+    }
+    .apple-perm-select {
+      width: 100%;
+      min-height: 36px;
+      padding: 6px 26px 6px 10px;
+      border-radius: 11px;
+      border: 1px solid rgba(41, 37, 38, 0.10);
+      background: var(--apple-surface);
+      color: var(--ruby-ink);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.25;
+      appearance: none;
+      -webkit-appearance: none;
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.2s var(--apple-ease), box-shadow 0.2s var(--apple-ease), background-color 0.2s var(--apple-ease);
+    }
+    .apple-perm-select:hover:not(:disabled) {
+      border-color: rgba(193, 134, 131, 0.45);
+      background: var(--apple-surface-subtle);
+    }
+    .apple-perm-select:focus:not(:disabled) {
+      border-color: var(--ruby-rose);
+      box-shadow: 0 0 0 3px rgba(193, 134, 131, 0.18);
+    }
+    .apple-perm-select:disabled {
+      background: #F5F5F7;
+      color: var(--apple-muted);
+      cursor: not-allowed;
+      opacity: 0.72;
+    }
+    .apple-perm-select.is-closed {
+      background: #F5F5F7;
+      color: #86868B;
+      border-color: rgba(41, 37, 38, 0.06);
+    }
+    .apple-perm-select.is-full-edit {
+      background: var(--ruby-blush);
+      color: var(--ruby-rose-deep);
+      border-color: rgba(193, 134, 131, 0.32);
+    }
+    .apple-perm-select.is-full-view {
+      background: rgba(5, 150, 105, 0.07);
+      color: #047857;
+      border-color: rgba(5, 150, 105, 0.20);
+    }
+    .apple-perm-select.is-self-edit {
+      background: rgba(59, 130, 246, 0.07);
+      color: #1D4ED8;
+      border-color: rgba(59, 130, 246, 0.20);
+    }
+    .apple-perm-select.is-self-view {
+      background: rgba(217, 119, 6, 0.08);
+      color: #B45309;
+      border-color: rgba(217, 119, 6, 0.22);
+    }
+    .apple-perm-chevron {
+      width: 13px;
+      height: 13px;
+      color: var(--apple-icon);
+      pointer-events: none;
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+    }
 
     @media (max-width: 639px) {
       .apple-stack-mobile {
@@ -509,17 +676,18 @@
         </div>
     </div>
 
-    <div v-if="currentView === 'dashboard' &amp;&amp; currentUser" class="w-full sm:max-w-7xl min-h-screen flex flex-col sm:my-8 sm:rounded-3xl apple-shell relative" :class="isOverviewActive ? 'pb-16' : 'pb-40'">
+    <div v-if="currentView === 'dashboard' &amp;&amp; currentUser" class="w-full sm:max-w-7xl min-h-screen flex flex-col sm:my-8 sm:rounded-3xl apple-shell relative" :class="(isOverviewActive || isAllPermissionsClosed) ? 'pb-16' : 'pb-40'">
 
       <div class="flex flex-col bg-white/85 backdrop-blur-xl sticky top-0 z-40 shrink-0 sm:rounded-t-3xl w-full min-w-0 border-b border-[rgba(41,37,38,0.10)]">
         <div class="flex justify-between items-center px-4 py-3 sm:px-6 sm:py-4 w-full min-w-0 gap-3">
           <div class="flex items-center gap-2.5 min-w-0">
             <h1 class="text-base sm:text-lg font-bold tracking-tight text-[#292526] truncate">RubyBrandDesign <span class="text-sm font-normal text-[#86868B] hidden sm:inline-block ml-1">{{ currentUser.name }}</span></h1>
             <span v-if="isBoss" class="shrink-0 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#FDF6F5] text-[#9E6865]">管理員</span>
+            <span v-else-if="isEnterpriseManager" class="shrink-0 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#FDF6F5] text-[#9E6865]">授權管理</span>
             <span v-else-if="currentUser.role === 'member'" class="shrink-0 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#F5F5F7] text-[#6E6E73]">業務</span>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <button v-if="!isOverviewActive" type="button" @click="shareProfilePage"
+            <button v-if="!isOverviewActive &amp;&amp; canViewOwnCard &amp;&amp; !isAllPermissionsClosed" type="button" @click="shareProfilePage"
                     :title="isProfileLinkCopied ? '已複製名片連結' : (isEditingOtherMember ? '複製此業務名片連結' : '複製我的名片連結')"
                     :aria-label="isProfileLinkCopied ? '已複製名片連結' : (isEditingOtherMember ? '複製此業務名片連結' : '複製我的名片連結')"
                     class="apple-icon-btn"
@@ -534,14 +702,14 @@
         </div>
 
         <div v-if="showEnterpriseTabBar" class="border-t border-[rgba(41,37,38,0.06)] px-4 sm:px-6 py-2.5 bg-[#FBFBFD]/90 flex items-center gap-3 overflow-x-auto no-scrollbar w-full min-w-0">
-          <div class="apple-segment shrink-0">
-            <button type="button" @click="switchToOverviewTab"
+          <div v-if="isOverviewCapable || canViewOwnCard" class="apple-segment shrink-0">
+            <button v-if="isOverviewCapable" type="button" @click="switchToOverviewTab"
                     class="enterprise-tab-btn apple-segment-item inline-flex items-center gap-1.5 min-h-[36px]"
                     :class="isOverviewActive ? 'is-active' : ''">
               <svg class="apple-svg w-4 h-4" viewBox="0 0 24 24" stroke="currentColor"><path d="M4 19h16"></path><path d="M6 15l4-4 3 3 5-6"></path></svg>
-              <span>企業總覽</span>
+              <span>{{ isOverviewSelfOnly ? '個人總覽' : '企業總覽' }}</span>
             </button>
-            <button type="button" @click="switchToOwnCardTab"
+            <button v-if="canViewOwnCard" type="button" @click="switchToOwnCardTab"
                     class="enterprise-tab-btn apple-segment-item inline-flex items-center gap-1.5 min-h-[36px]"
                     :class="!isOverviewActive &amp;&amp; activeTargetMemberId === currentUser.memberId ? 'is-active' : ''">
               <svg class="apple-svg w-4 h-4" viewBox="0 0 24 24" stroke="currentColor"><rect x="3" y="5" width="18" height="14" rx="3"></rect><circle cx="9" cy="11" r="2"></circle><path d="M14 10h4"></path><path d="M14 14h3"></path></svg>
@@ -549,7 +717,7 @@
             </button>
           </div>
 
-          <template v-if="isBoss">
+          <template v-if="canSwitchAllCards">
             <div v-if="activeEnterpriseTabs.length &gt; 0" class="w-px h-5 bg-[rgba(41,37,38,0.12)] shrink-0"></div>
             <div v-if="activeEnterpriseTabs.length &gt; 0" class="flex items-center gap-2 shrink-0">
               <button v-for="rep in activeEnterpriseTabs" :key="rep.memberId" type="button" @click="switchToMemberTab(rep)"
@@ -559,26 +727,42 @@
                 <span class="truncate">{{ rep.displayLabel || rep.tabName || rep.name }}</span>
               </button>
             </div>
-
-            <div class="flex items-center gap-2 ml-auto shrink-0 pl-2">
-              <span class="text-[11px] font-semibold text-[#86868B] tabular-nums whitespace-nowrap">{{ activeMemberCount }}/20</span>
-              <button type="button" @click="openAddMemberModal"
-                      :aria-disabled="activeMemberCount &gt;= 20 ? 'true' : 'false'"
-                      :title="activeMemberCount &gt;= 20 ? '已達 20 位在線上限' : '新增業務 (' &#43; activeMemberCount &#43; '/20)'"
-                      :aria-label="activeMemberCount &gt;= 20 ? '已達 20 位在線上限' : '新增業務'"
-                      class="apple-icon-btn"
-                      :class="activeMemberCount &gt;= 20 ? 'opacity-40 cursor-not-allowed' : 'apple-icon-btn-rose'">
-                <svg class="apple-svg w-4 h-4" viewBox="0 0 24 24" stroke="currentColor"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
-              </button>
-            </div>
           </template>
+
+          <div v-if="isEnterpriseManager" class="flex items-center gap-2 ml-auto shrink-0 pl-2">
+            <span class="text-[11px] font-semibold text-[#86868B] tabular-nums whitespace-nowrap">{{ activeMemberCount }}/20</span>
+            <button type="button" @click="openAddMemberModal"
+                    :aria-disabled="activeMemberCount &gt;= 20 ? 'true' : 'false'"
+                    :title="activeMemberCount &gt;= 20 ? '已達 20 位在線上限' : '新增業務 (' &#43; activeMemberCount &#43; '/20)'"
+                    :aria-label="activeMemberCount &gt;= 20 ? '已達 20 位在線上限' : '新增業務'"
+                    class="apple-icon-btn"
+                    :class="activeMemberCount &gt;= 20 ? 'opacity-40 cursor-not-allowed' : 'apple-icon-btn-rose'">
+              <svg class="apple-svg w-4 h-4" viewBox="0 0 24 24" stroke="currentColor"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
+            </button>
+          </div>
         </div>
       </div>
 
       <div class="p-4 sm:p-8 flex-1 relative w-full min-w-0">
         
-        <div v-if="isFetchingData &amp;&amp; !isOverviewActive" class="absolute inset-0 bg-white/80 z-20 flex flex-col items-center justify-center backdrop-blur-sm">
-            <i class="ph ph-spinner animate-spin text-4xl text-pink-500 mb-2"></i><p class="text-gray-500 font-bold text-sm">載入專屬資料...</p>
+        <div v-if="isFetchingData &amp;&amp; !isOverviewActive &amp;&amp; !isAllPermissionsClosed" class="absolute inset-0 bg-white/80 z-20 flex flex-col items-center justify-center backdrop-blur-sm gap-2.5">
+            <svg class="apple-svg w-8 h-8 text-[#C18683] animate-spin" viewBox="0 0 24 24" stroke="currentColor"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>
+            <p class="text-[#86868B] font-semibold text-xs">正在載入專屬資料。</p>
+        </div>
+
+        <div v-if="isAllPermissionsClosed" class="w-full flex items-center justify-center py-12 sm:py-20">
+          <div class="apple-card w-full max-w-md p-8 sm:p-10 text-center flex flex-col items-center gap-4">
+            <div class="w-14 h-14 rounded-full bg-[#FDF6F5] text-[#C18683] flex items-center justify-center">
+              <svg class="apple-svg w-6 h-6" viewBox="0 0 24 24" stroke="currentColor"><rect x="4" y="11" width="16" height="10" rx="3"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+            </div>
+            <h2 class="text-lg font-bold tracking-tight text-[#292526]">目前無可用頁面</h2>
+            <p class="text-xs text-[#6E6E73] leading-relaxed max-w-xs">管理員已暫時關閉您的總覽頁與名片頁權限，如需啟用請聯繫企業管理員。</p>
+            <div class="pt-2">
+              <button type="button" @click="logout" title="登出系統" aria-label="登出系統" class="apple-icon-btn !w-12 !h-12">
+                <svg class="apple-svg w-5 h-5" viewBox="0 0 24 24" stroke="currentColor"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="m16 17 5-5-5-5"></path><path d="M21 12H9"></path></svg>
+              </button>
+            </div>
+          </div>
         </div>
 
         
@@ -591,13 +775,16 @@
               <div class="flex flex-wrap items-center gap-2.5">
                 <h2 class="text-lg sm:text-xl font-bold tracking-tight text-[#292526] flex items-center gap-2">
                   <svg class="apple-svg w-5 h-5 text-[#C18683]" viewBox="0 0 24 24" stroke="currentColor"><path d="M4 19h16"></path><path d="M6 15l4-4 3 3 5-6"></path></svg>
-                  <span>企業數據總覽</span>
+                  <span>{{ isOverviewSelfOnly ? '個人數據總覽' : '企業數據總覽' }}</span>
                 </h2>
-                <span v-if="!isBoss" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#F5F5F7] text-[#6E6E73]">唯讀檢視</span>
+                <span v-if="isOverviewSelfOnly" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700">個人檢視</span>
+                <span v-else-if="isEnterpriseManager &amp;&amp; !isBoss" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#FDF6F5] text-[#9E6865]">授權管理</span>
+                <span v-else-if="!isEnterpriseManager" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700">唯讀檢視</span>
                 <span v-if="overviewData &amp;&amp; overviewData.enterpriseExpiryDate" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#FDF6F5] text-[#9E6865]">效期至 {{ overviewData.enterpriseExpiryDate }}</span>
               </div>
               <p class="text-xs text-[#86868B] leading-relaxed">
-                在線業務 <span class="font-semibold text-[#292526] tabular-nums">{{ overviewActiveCountDisplay }}</span> / 20 位
+                <template v-if="isOverviewSelfOnly">僅顯示個人名片數據</template>
+                <template v-else>在線業務 <span class="font-semibold text-[#292526] tabular-nums">{{ overviewActiveCountDisplay }}</span> / 20 位</template>
                 <span v-if="overviewData &amp;&amp; overviewData.generatedAt" class="ml-2">· 更新於 {{ overviewData.generatedAt }}</span>
               </p>
             </div>
@@ -634,7 +821,7 @@
             </div>
           </div>
 
-          <div class="apple-card px-5 py-4 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-4 min-w-0">
+          <div v-if="!isOverviewSelfOnly" class="apple-card px-5 py-4 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-4 min-w-0">
             <div class="flex flex-wrap items-center gap-4">
               <span class="text-xs font-semibold text-[#6E6E73] inline-flex items-center gap-1.5">
                 <svg class="apple-svg w-4 h-4" viewBox="0 0 24 24" stroke="currentColor"><path d="M3 5h18l-7 8v5l-4 2v-7Z"></path></svg>
@@ -650,7 +837,7 @@
               </label>
             </div>
 
-            <label v-if="isBoss" class="inline-flex items-center gap-2.5 text-xs font-semibold text-[#292526] cursor-pointer select-none bg-[#FDF6F5] px-4 py-2 rounded-full self-start sm:self-auto transition hover:brightness-[0.98]">
+            <label v-if="isEnterpriseManager" class="inline-flex items-center gap-2.5 text-xs font-semibold text-[#292526] cursor-pointer select-none bg-[#FDF6F5] px-4 py-2 rounded-full self-start sm:self-auto transition hover:brightness-[0.98]">
               <input type="checkbox" :checked="overviewBossIncludeInRank" :disabled="isUpdatingBossRank" @change="toggleBossIncludeInRank($event.target.checked)" class="w-4 h-4 accent-[#C18683] rounded">
               <span>將老闆本人列入排行榜</span>
             </label>
@@ -707,7 +894,7 @@
                     檢視對象：<span class="font-semibold text-[#292526]">{{ selectedDetailMemberName }}</span>
                   </p>
                 </div>
-                <div class="flex items-center gap-2.5 w-full sm:w-auto min-w-0">
+                <div v-if="!isOverviewSelfOnly" class="flex items-center gap-2.5 w-full sm:w-auto min-w-0">
                   <div class="relative flex-1 sm:flex-none sm:min-w-[210px] min-w-0">
                     <select aria-label="成員" v-model="selectedDetailMemberId" class="apple-input !min-h-[44px] !py-2 !pr-9 !pl-3.5 text-xs font-semibold appearance-none cursor-pointer">
                       <option value="all">全體（依目前狀態篩選）</option>
@@ -729,16 +916,16 @@
             </div>
           </div>
 
-          <div class="apple-card p-5 sm:p-7 min-w-0">
+          <div v-if="!isOverviewSelfOnly" class="apple-card p-5 sm:p-7 min-w-0">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 mb-5 apple-divider min-w-0">
               <div class="min-w-0">
                 <h3 class="text-base font-bold tracking-tight text-[#292526] flex items-center gap-2">
                   <svg class="apple-svg w-[18px] h-[18px] text-[#C18683]" viewBox="0 0 24 24" stroke="currentColor"><path d="M8 21h8"></path><path d="M12 17v4"></path><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"></path><path d="M7 6H4v2a3 3 0 0 0 3 3"></path><path d="M17 6h3v2a3 3 0 0 1-3 3"></path></svg>
                   <span>業務轉發排行榜</span>
                 </h3>
-                <p class="text-xs text-[#86868B] mt-1 leading-relaxed">預設依確認轉發成功數、點擊轉發數與一般點擊數排序。</p>
+                <p class="text-xs text-[#86868B] mt-1 leading-relaxed">{{ isEnterpriseManager ? '預設依確認轉發成功數排序，右側可直接調整權限或點擊同步圖示套用其他在線業務。' : '預設依確認轉發成功數、點擊轉發數與一般點擊數排序。' }}</p>
               </div>
-              <div v-if="isBoss" class="flex items-center gap-2.5 self-start sm:self-auto shrink-0">
+              <div v-if="isEnterpriseManager" class="flex items-center gap-2.5 self-start sm:self-auto shrink-0">
                 <span class="text-xs font-semibold text-[#86868B] tabular-nums whitespace-nowrap">{{ activeMemberCount }}/20</span>
                 <button type="button" @click="openAddMemberModal"
                         :aria-disabled="activeMemberCount &gt;= 20 ? 'true' : 'false'"
@@ -752,7 +939,7 @@
             </div>
 
             <div class="w-full overflow-x-auto">
-              <table class="overview-table w-full text-left border-collapse" :class="isBoss ? 'min-w-[980px]' : 'min-w-[680px]'">
+              <table class="overview-table w-full text-left border-collapse" :class="isEnterpriseManager ? 'min-w-[1160px]' : 'min-w-[680px]'">
                 <thead>
                   <tr class="border-b border-[rgba(41,37,38,0.10)] text-[11px] font-semibold tracking-wider text-[#86868B]">
                     <th class="py-3 px-3 text-center w-14">名次</th>
@@ -762,12 +949,13 @@
                     <th class="py-3 px-3 text-right">一般按鈕點擊</th>
                     <th class="py-3 px-3 text-right">轉發成交率</th>
                     <th class="py-3 px-3 text-center w-16">明細</th>
-                    <th v-if="isBoss" class="py-3 px-3 text-left">管理操作</th>
+                    <th v-if="isEnterpriseManager" class="py-3 px-3 text-left min-w-[176px]">權限設定</th>
+                    <th v-if="isEnterpriseManager" class="py-3 px-3 text-left">管理操作</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-[rgba(41,37,38,0.06)] text-xs">
                   <tr v-if="leaderboardMembers.length === 0">
-                    <td :colspan="isBoss ? 8 : 7" class="py-12 text-center text-[#86868B] font-medium">目前篩選條件下無符合成員</td>
+                    <td :colspan="isEnterpriseManager ? 9 : 7" class="py-12 text-center text-[#86868B] font-medium">目前篩選條件下無符合成員</td>
                   </tr>
                   <tr v-for="(m, idx) in leaderboardMembers" :key="m.memberId" class="transition-colors hover:bg-[#FBFBFD]"
                       :class="selectedDetailMemberId === m.memberId ? 'bg-[#FDF6F5]/80' : ''">
@@ -778,7 +966,7 @@
                       </span>
                     </td>
                     <td class="py-3.5 px-3">
-                      <div class="flex items-center gap-3 min-w-[176px]">
+                      <div class="flex items-center gap-3 min-w-[168px]">
                         <img v-if="m.avatarUrl" :src="m.avatarUrl" loading="lazy" decoding="async" @error="$event.target.style.display='none'" class="w-9 h-9 rounded-full object-cover ring-1 ring-[rgba(41,37,38,0.08)] shrink-0 bg-[#F5F5F7]">
                         <div v-else class="w-9 h-9 rounded-full bg-[#F5F5F7] text-[#6E6E73] flex items-center justify-center text-xs font-bold shrink-0">{{ (m.displayLabel || '?').slice(0, 1) }}</div>
                         <div class="min-w-0">
@@ -789,10 +977,6 @@
                             <span v-else class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">在線</span>
                           </div>
                           <div v-if="m.tabName &amp;&amp; m.name &amp;&amp; m.tabName !== m.name" class="text-[11px] text-[#86868B] truncate mt-0.5">{{ m.name }}</div>
-                          <div v-if="isBoss &amp;&amp; m.role !== 'boss'" class="flex items-center gap-1.5 mt-1">
-                            <span class="text-[10px] font-medium px-1.5 py-0.5 rounded-md" :class="m.editPermission === '檢視' ? 'bg-amber-50 text-amber-700' : 'bg-[#F5F5F7] text-[#6E6E73]'">{{ m.editPermission }}</span>
-                            <span class="text-[10px] font-medium px-1.5 py-0.5 rounded-md" :class="m.canViewOverview === '開啟' ? 'bg-emerald-50 text-emerald-700' : 'bg-[#F5F5F7] text-[#86868B]'">總覽 {{ m.canViewOverview }}</span>
-                          </div>
                         </div>
                       </div>
                     </td>
@@ -805,52 +989,94 @@
                         <svg class="apple-svg w-[18px] h-[18px]" viewBox="0 0 24 24" stroke="currentColor"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"></path><circle cx="12" cy="12" r="2.8"></circle></svg>
                       </button>
                     </td>
-                    <td v-if="isBoss" class="py-3.5 px-3">
+                    <td v-if="isEnterpriseManager" class="py-3.5 px-3">
+                      <div v-if="m.role === 'boss'" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FDF6F5] text-[#9E6865] text-[11px] font-semibold whitespace-nowrap">
+                        <svg class="apple-svg w-3.5 h-3.5" viewBox="0 0 24 24" stroke="currentColor"><path d="M12 3l7 3v6c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V6l7-3Z"></path></svg>
+                        <span>主帳號最高權限</span>
+                      </div>
+                      <div v-else class="apple-perm-group">
+                        <div class="apple-perm-row">
+                          <span class="apple-perm-tag">總覽</span>
+                          <div class="apple-perm-select-wrap">
+                            <select :value="m.canViewOverview"
+                                    @change="updateMemberOverviewPerm(m, $event.target.value)"
+                                    :disabled="isMutatingEnterprise || (!isBoss &amp;&amp; m.memberId === currentUser.memberId)"
+                                    :title="(!isBoss &amp;&amp; m.memberId === currentUser.memberId) ? '為避免鎖定管理權限，無法自行調整本帳號總覽權限' : '調整總覽頁權限'"
+                                    :aria-label="m.displayLabel &#43; ' 總覽頁權限'"
+                                    class="apple-perm-select"
+                                    :class="getOverviewPermSelectClass(m.canViewOverview)">
+                              <option value="關閉">關閉</option>
+                              <option value="個人檢視權">個人檢視權</option>
+                              <option value="全員檢視權">全員檢視權</option>
+                              <option value="全員編輯權">全員編輯權</option>
+                            </select>
+                            <svg class="apple-svg apple-perm-chevron" viewBox="0 0 24 24" stroke="currentColor"><path d="m6 9 6 6 6-6"></path></svg>
+                          </div>
+                        </div>
+                        <div class="apple-perm-row">
+                          <span class="apple-perm-tag">名片</span>
+                          <div class="apple-perm-select-wrap">
+                            <select :value="m.editPermission"
+                                    @change="updateMemberCardPerm(m, $event.target.value)"
+                                    :disabled="isMutatingEnterprise"
+                                    title="調整名片頁權限"
+                                    :aria-label="m.displayLabel &#43; ' 名片頁權限'"
+                                    class="apple-perm-select"
+                                    :class="getCardPermSelectClass(m.editPermission)">
+                              <option value="關閉">關閉</option>
+                              <option value="個人檢視權">個人檢視權</option>
+                              <option value="個人編輯權">個人編輯權</option>
+                              <option value="全員檢視權">全員檢視權</option>
+                              <option value="全員編輯權">全員編輯權</option>
+                            </select>
+                            <svg class="apple-svg apple-perm-chevron" viewBox="0 0 24 24" stroke="currentColor"><path d="m6 9 6 6 6-6"></path></svg>
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+                    <td v-if="isEnterpriseManager" class="py-3.5 px-3">
                       <div v-if="m.role === 'boss'" class="flex items-center gap-1.5">
-                        <button type="button" @click="switchToOwnCardTab" title="編輯我的名片" aria-label="編輯我的名片" class="apple-icon-btn apple-icon-btn-rose">
+                        <button v-if="m.memberId === currentUser.memberId ? canViewOwnCard : canSwitchAllCards"
+                                type="button" @click="m.memberId === currentUser.memberId ? switchToOwnCardTab() : switchToMemberTab(m)"
+                                :title="m.memberId === currentUser.memberId ? '編輯我的名片' : (canEditAllCards ? '代為編輯主帳號名片' : '檢視主帳號名片')"
+                                :aria-label="m.memberId === currentUser.memberId ? '編輯我的名片' : (canEditAllCards ? '代為編輯主帳號名片' : '檢視主帳號名片')"
+                                class="apple-icon-btn apple-icon-btn-rose">
                           <svg class="apple-svg w-[18px] h-[18px]" viewBox="0 0 24 24" stroke="currentColor"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"></path></svg>
                         </button>
+                        <span v-else class="text-[11px] font-medium text-[#86868B] whitespace-nowrap">無須操作</span>
                       </div>
                       <div v-else class="flex items-center gap-1.5 flex-nowrap">
-                        <button type="button" @click="quickToggleEditPerm(m)" :disabled="isMutatingEnterprise"
-                                class="apple-icon-btn"
-                                :class="m.editPermission === '檢視' ? '!bg-amber-50 !text-amber-700 hover:!bg-amber-100' : '!bg-blue-50 !text-blue-700 hover:!bg-blue-100'"
-                                :title="'名片權限：' &#43; m.editPermission &#43; '（點擊切換）'"
-                                :aria-label="'切換名片權限，目前為' &#43; m.editPermission">
-                          <svg v-if="m.editPermission === '檢視'" class="apple-svg w-[18px] h-[18px]" viewBox="0 0 24 24" stroke="currentColor"><rect x="4" y="11" width="16" height="10" rx="3"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
-                          <svg v-else class="apple-svg w-[18px] h-[18px]" viewBox="0 0 24 24" stroke="currentColor"><rect x="4" y="11" width="16" height="10" rx="3"></rect><path d="M8 11V7a4 4 0 0 1 7.6-1.7"></path></svg>
+                        <button v-if="m.tabStatus !== '已封存'" type="button" @click="openSyncPermModal(m)" :disabled="isMutatingEnterprise"
+                                title="同步其他業務" aria-label="同步其他業務"
+                                class="apple-icon-btn !bg-[#FDF6F5] !text-[#9E6865] hover:!bg-[#C18683] hover:!text-white">
+                          <svg class="apple-svg w-[18px] h-[18px]" viewBox="0 0 24 24" stroke="currentColor"><path d="m17 2 4 4-4 4"></path><path d="M3 11v-1a4 4 0 0 1 4-4h14"></path><path d="m7 22-4-4 4-4"></path><path d="M21 13v1a4 4 0 0 1-4 4H3"></path></svg>
                         </button>
-                        <button type="button" @click="quickToggleOverviewPerm(m)" :disabled="isMutatingEnterprise"
-                                class="apple-icon-btn"
-                                :class="m.canViewOverview === '開啟' ? '!bg-emerald-50 !text-emerald-700 hover:!bg-emerald-100' : ''"
-                                :title="'總覽權限：' &#43; m.canViewOverview &#43; '（點擊切換）'"
-                                :aria-label="'切換總覽權限，目前為' &#43; m.canViewOverview">
-                          <svg v-if="m.canViewOverview === '開啟'" class="apple-svg w-[18px] h-[18px]" viewBox="0 0 24 24" stroke="currentColor"><path d="M4 19h16"></path><path d="M6 15l4-4 3 3 5-6"></path></svg>
-                          <svg v-else class="apple-svg w-[18px] h-[18px]" viewBox="0 0 24 24" stroke="currentColor"><path d="M4 19h16"></path><path d="M3 3l18 18"></path><path d="M13.5 13.5 18 8"></path></svg>
-                        </button>
-                        <button v-if="m.tabStatus !== '已封存'" type="button" @click="switchToMemberTab(m)"
-                                title="代為編輯此業務名片" aria-label="代為編輯此業務名片"
+                        <button v-if="m.tabStatus !== '已封存' &amp;&amp; (canSwitchAllCards || (m.memberId === currentUser.memberId &amp;&amp; canViewOwnCard))"
+                                type="button" @click="m.memberId === currentUser.memberId ? switchToOwnCardTab() : switchToMemberTab(m)"
+                                :title="m.memberId === currentUser.memberId ? '開啟我的名片' : (canEditAllCards ? '代為編輯此業務名片' : '檢視此業務名片')"
+                                :aria-label="m.memberId === currentUser.memberId ? '開啟我的名片' : (canEditAllCards ? '代為編輯此業務名片' : '檢視此業務名片')"
                                 class="apple-icon-btn !bg-[#FDF6F5] !text-[#C18683] hover:!bg-[#C18683] hover:!text-white">
                           <svg class="apple-svg w-[18px] h-[18px]" viewBox="0 0 24 24" stroke="currentColor"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"></path></svg>
                         </button>
-                        <button type="button" @click="openEditMemberModal(m)"
+                        <button type="button" @click="openEditMemberModal(m)" :disabled="isMutatingEnterprise"
                                 title="編輯頁籤名稱與權限" aria-label="編輯頁籤名稱與權限" class="apple-icon-btn">
                           <svg class="apple-svg w-[18px] h-[18px]" viewBox="0 0 24 24" stroke="currentColor"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="17" x2="20" y2="17"></line><circle cx="9" cy="7" r="2.2" fill="#FFFFFF"></circle><circle cx="15" cy="17" r="2.2" fill="#FFFFFF"></circle></svg>
                         </button>
-                        <button type="button" @click="openResetPwdModal(m)"
+                        <button type="button" @click="openResetPwdModal(m)" :disabled="isMutatingEnterprise"
                                 title="重設業務登入密碼" aria-label="重設業務登入密碼" class="apple-icon-btn">
                           <svg class="apple-svg w-[18px] h-[18px]" viewBox="0 0 24 24" stroke="currentColor"><circle cx="8" cy="14" r="3.5"></circle><path d="M11.5 14H21"></path><path d="M17 14v3"></path><path d="M20 14v2.5"></path></svg>
                         </button>
-                        <button type="button" @click="toggleMemberArchive(m)" :disabled="isMutatingEnterprise"
+                        <button type="button" @click="toggleMemberArchive(m)" :disabled="isMutatingEnterprise || (!isBoss &amp;&amp; m.memberId === currentUser.memberId)"
                                 class="apple-icon-btn"
                                 :class="m.tabStatus === '已封存' ? '!bg-emerald-50 !text-emerald-700 hover:!bg-emerald-100' : '!bg-amber-50 !text-amber-700 hover:!bg-amber-100'"
-                                :title="m.tabStatus === '已封存' ? '還原啟用此業務' : '隱藏封存此業務'"
+                                :title="(!isBoss &amp;&amp; m.memberId === currentUser.memberId) ? '無法封存目前登入中的本帳號' : (m.tabStatus === '已封存' ? '還原啟用此業務' : '隱藏封存此業務')"
                                 :aria-label="m.tabStatus === '已封存' ? '還原啟用此業務' : '隱藏封存此業務'">
                           <svg v-if="m.tabStatus === '已封存'" class="apple-svg w-[18px] h-[18px]" viewBox="0 0 24 24" stroke="currentColor"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>
                           <svg v-else class="apple-svg w-[18px] h-[18px]" viewBox="0 0 24 24" stroke="currentColor"><rect x="3" y="4" width="18" height="4" rx="1"></rect><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"></path><path d="M10 12h4"></path></svg>
                         </button>
-                        <button type="button" @click="openDeleteMemberModal(m)"
-                                title="徹底刪除此業務帳號" aria-label="徹底刪除此業務帳號"
+                        <button type="button" @click="openDeleteMemberModal(m)" :disabled="isMutatingEnterprise || (!isBoss &amp;&amp; m.memberId === currentUser.memberId)"
+                                :title="(!isBoss &amp;&amp; m.memberId === currentUser.memberId) ? '無法刪除目前登入中的本帳號' : '徹底刪除此業務帳號'"
+                                aria-label="徹底刪除此業務帳號"
                                 class="apple-icon-btn apple-icon-btn-danger">
                           <svg class="apple-svg w-[18px] h-[18px]" viewBox="0 0 24 24" stroke="currentColor"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
                         </button>
@@ -861,7 +1087,7 @@
               </table>
             </div>
 
-            <div v-if="isBoss &amp;&amp; !overviewBossIncludeInRank" class="mt-4 px-4 py-3 rounded-2xl bg-[#FDF6F5] text-[#9E6865] text-xs leading-relaxed flex items-center gap-2">
+            <div v-if="isEnterpriseManager &amp;&amp; !overviewBossIncludeInRank" class="mt-4 px-4 py-3 rounded-2xl bg-[#FDF6F5] text-[#9E6865] text-xs leading-relaxed flex items-center gap-2">
               <svg class="apple-svg w-4 h-4 shrink-0" viewBox="0 0 24 24" stroke="currentColor"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
               <span>已排除老闆本人於排行榜名次之外；上方趨勢圖與下方明細選單仍可單獨檢視老闆數據。</span>
             </div>
@@ -877,7 +1103,7 @@
                 <p class="text-xs text-[#86868B] mt-1 leading-relaxed">完整列出個人頁與輪播頁按鈕，點擊縮圖可放大檢視。</p>
               </div>
               <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 w-full lg:w-auto min-w-0">
-                <div class="relative w-full sm:w-auto sm:min-w-[180px] min-w-0">
+                <div v-if="!isOverviewSelfOnly" class="relative w-full sm:w-auto sm:min-w-[180px] min-w-0">
                   <select aria-label="成員" v-model="selectedDetailMemberId" class="apple-input !min-h-[44px] !py-2 !pr-9 !pl-3.5 text-xs font-semibold appearance-none cursor-pointer">
                     <option value="all">全體（依目前狀態篩選）</option>
                     <option v-for="m in overviewSelectableMembers" :key="m.memberId" :value="m.memberId">
@@ -888,7 +1114,7 @@
                 </div>
                 <div class="relative w-full sm:w-auto sm:min-w-[190px] min-w-0">
                   <svg class="apple-svg w-4 h-4 text-[#86868B] pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" stroke="currentColor"><circle cx="11" cy="11" r="7"></circle><line x1="20" y1="20" x2="16.2" y2="16.2"></line></svg>
-                  <input aria-label="搜尋" v-model="detailSearchQuery" type="text" placeholder="請輸入業務名稱或按鈕文字" class="apple-input !min-h-[44px] !py-2 !pl-10 !pr-4 text-xs">
+                  <input aria-label="搜尋" v-model="detailSearchQuery" type="text" :placeholder="isOverviewSelfOnly ? '請輸入按鈕文字或頁碼' : '請輸入業務名稱或按鈕文字'" class="apple-input !min-h-[44px] !py-2 !pl-10 !pr-4 text-xs">
                 </div>
                 <div class="relative w-full sm:w-auto sm:min-w-[160px] min-w-0">
                   <select aria-label="排序" v-model="detailSortBy" class="apple-input !min-h-[44px] !py-2 !pr-9 !pl-3.5 text-xs font-semibold appearance-none cursor-pointer">
@@ -959,15 +1185,24 @@
 
         </div>
 
-        <div v-if="!isOverviewActive" class="mb-6 space-y-3 w-full min-w-0">
-          <div v-if="isReadOnlyMember" class="w-full rounded-2xl bg-amber-50/90 px-4 py-3.5 text-amber-900 text-xs sm:text-sm font-semibold flex items-center gap-2.5 shadow-[0_1px_8px_rgba(217,119,6,0.08)] ring-1 ring-amber-200/80">
+        <div v-if="!isOverviewActive &amp;&amp; canViewOwnCard &amp;&amp; !isAllPermissionsClosed" class="mb-6 space-y-3 w-full min-w-0">
+          <div v-if="isReadOnlyMember &amp;&amp; isEditingOtherMember" class="w-full rounded-2xl bg-amber-50/90 px-4 py-3.5 text-amber-900 text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 flex-wrap shadow-[0_1px_8px_rgba(217,119,6,0.08)] ring-1 ring-amber-200/80">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <svg class="apple-svg w-[18px] h-[18px] text-amber-600" viewBox="0 0 24 24" stroke="currentColor"><rect x="4" y="11" width="16" height="10" rx="3"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+              <span class="break-words">目前正在檢視成員：{{ activeTargetProfileInfo.tabName || activeTargetProfileInfo.name }}（{{ activeTargetProfileInfo.name }}），僅供檢視無法編輯</span>
+            </div>
+            <button type="button" @click="switchToOwnCardTab" title="切回我的名片" aria-label="切回我的名片" class="apple-icon-btn !bg-white !text-amber-700 hover:!bg-amber-600 hover:!text-white">
+              <svg class="apple-svg w-[18px] h-[18px]" viewBox="0 0 24 24" stroke="currentColor"><path d="M9 14 4 9l5-5"></path><path d="M4 9h11a4 4 0 0 1 0 8h-1"></path></svg>
+            </button>
+          </div>
+          <div v-else-if="isReadOnlyMember" class="w-full rounded-2xl bg-amber-50/90 px-4 py-3.5 text-amber-900 text-xs sm:text-sm font-semibold flex items-center gap-2.5 shadow-[0_1px_8px_rgba(217,119,6,0.08)] ring-1 ring-amber-200/80">
             <svg class="apple-svg w-[18px] h-[18px] text-amber-600" viewBox="0 0 24 24" stroke="currentColor"><rect x="4" y="11" width="16" height="10" rx="3"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
-            <span class="break-words">目前為檢視模式，由企業管理員鎖定編輯權限</span>
+            <span class="break-words">目前為檢視模式，僅供瀏覽無法修改內容</span>
           </div>
           <div v-else-if="isEditingOtherMember" class="w-full rounded-2xl bg-[#FDF6F5] px-4 py-3.5 text-[#292526] text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 flex-wrap shadow-[0_1px_8px_rgba(193,134,131,0.12)] ring-1 ring-[#C18683]/25">
             <div class="flex items-center gap-2.5 min-w-0">
               <svg class="apple-svg w-[18px] h-[18px] text-[#C18683]" viewBox="0 0 24 24" stroke="currentColor"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 19a6 6 0 0 1 12 0"></path><path d="M16 11h5"></path><path d="m18.5 8.5 2.5 2.5-2.5 2.5"></path></svg>
-              <span class="break-words">目前正在代為編輯業務：{{ activeTargetProfileInfo.tabName || activeTargetProfileInfo.name }}（{{ activeTargetProfileInfo.name }}）</span>
+              <span class="break-words">目前正在代為編輯成員：{{ activeTargetProfileInfo.tabName || activeTargetProfileInfo.name }}（{{ activeTargetProfileInfo.name }}）</span>
             </div>
             <button type="button" @click="switchToOwnCardTab" title="切回我的名片" aria-label="切回我的名片" class="apple-icon-btn !bg-white !text-[#9E6865] hover:!bg-[#C18683] hover:!text-white">
               <svg class="apple-svg w-[18px] h-[18px]" viewBox="0 0 24 24" stroke="currentColor"><path d="M9 14 4 9l5-5"></path><path d="M4 9h11a4 4 0 0 1 0 8h-1"></path></svg>
@@ -979,7 +1214,7 @@
           </div>
         </div>
 
-        <div v-show="!isOverviewActive &amp;&amp; activeTab === 'profile'" class="w-full min-w-0">
+        <div v-show="!isOverviewActive &amp;&amp; canViewOwnCard &amp;&amp; !isAllPermissionsClosed &amp;&amp; activeTab === 'profile'" class="w-full min-w-0">
             <div class="flex lg:hidden justify-center mb-6">
                 <div class="apple-segment">
                     <button type="button" @click="mobileViewModeProfile = 'preview'" class="apple-segment-item min-h-[38px] px-5" :class="mobileViewModeProfile === 'preview' ? 'is-active' : ''">預覽區</button>
@@ -1739,7 +1974,7 @@
             </div>
         </div>
 
-        <div v-show="!isOverviewActive &amp;&amp; activeTab === 'line'" class="w-full min-w-0">
+        <div v-show="!isOverviewActive &amp;&amp; canViewOwnCard &amp;&amp; !isAllPermissionsClosed &amp;&amp; activeTab === 'line'" class="w-full min-w-0">
             <div class="flex lg:hidden justify-center mb-6">
                 <div class="apple-segment">
                     <button type="button" @click="mobileViewModeSlide = 'preview'" class="apple-segment-item min-h-[38px] px-5" :class="mobileViewModeSlide === 'preview' ? 'is-active' : ''">預覽區</button>
@@ -1991,7 +2226,7 @@
         </div>
       </div>
 
-      <div v-if="!isOverviewActive" class="fixed sm:absolute bottom-0 w-full bg-white/85 backdrop-blur-xl border-t border-[rgba(41,37,38,0.10)] flex justify-around py-2.5 px-4 z-50 shrink-0 shadow-[0_-8px_24px_rgba(41,37,38,0.06)] sm:rounded-b-3xl">
+      <div v-if="!isOverviewActive &amp;&amp; canViewOwnCard &amp;&amp; !isAllPermissionsClosed" class="fixed sm:absolute bottom-0 w-full bg-white/85 backdrop-blur-xl border-t border-[rgba(41,37,38,0.10)] flex justify-around py-2.5 px-4 z-50 shrink-0 shadow-[0_-8px_24px_rgba(41,37,38,0.06)] sm:rounded-b-3xl">
         <div class="flex flex-col items-center gap-1">
           <button type="button" @click="activeTab = 'profile'; activePaletteId = null;" title="Profile設計" aria-label="Profile設計"
                   class="apple-icon-btn"
@@ -2136,23 +2371,28 @@
                   </button>
                 </div>
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
+              <div class="flex flex-col gap-4 min-w-0">
                 <div class="min-w-0">
-                  <label class="apple-field-label" for="add-edit-perm">編輯</label>
+                  <label class="apple-field-label" for="add-view-ov">總覽</label>
                   <div class="relative">
-                    <select id="add-edit-perm" v-model="addMemberForm.editPermission" class="apple-input !pr-9 text-xs font-semibold appearance-none cursor-pointer">
-                      <option value="編輯">編輯（可自訂名片）</option>
-                      <option value="檢視">檢視（僅瀏覽鎖定）</option>
+                    <select id="add-view-ov" v-model="addMemberForm.canViewOverview" class="apple-input !pr-9 text-xs font-semibold appearance-none cursor-pointer">
+                      <option value="關閉">關閉（不顯示總覽頁）</option>
+                      <option value="個人檢視權">個人檢視權（僅檢視本人數據）</option>
+                      <option value="全員檢視權">全員檢視權（唯讀檢視全員數據）</option>
+                      <option value="全員編輯權">全員編輯權（管理業務與權限）</option>
                     </select>
                     <svg class="apple-svg w-4 h-4 text-[#6E6E73] pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" stroke="currentColor"><path d="m6 9 6 6 6-6"></path></svg>
                   </div>
                 </div>
                 <div class="min-w-0">
-                  <label class="apple-field-label" for="add-view-ov">總覽</label>
+                  <label class="apple-field-label" for="add-edit-perm">名片</label>
                   <div class="relative">
-                    <select id="add-view-ov" v-model="addMemberForm.canViewOverview" class="apple-input !pr-9 text-xs font-semibold appearance-none cursor-pointer">
-                      <option value="關閉">關閉（不顯示總覽）</option>
-                      <option value="開啟">開啟（唯讀檢視）</option>
+                    <select id="add-edit-perm" v-model="addMemberForm.editPermission" class="apple-input !pr-9 text-xs font-semibold appearance-none cursor-pointer">
+                      <option value="關閉">關閉（不開放名片頁）</option>
+                      <option value="個人檢視權">個人檢視權（僅瀏覽本人名片）</option>
+                      <option value="個人編輯權">個人編輯權（編輯本人名片）</option>
+                      <option value="全員檢視權">全員檢視權（唯讀瀏覽全員名片）</option>
+                      <option value="全員編輯權">全員編輯權（編輯全員名片）</option>
                     </select>
                     <svg class="apple-svg w-4 h-4 text-[#6E6E73] pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" stroke="currentColor"><path d="m6 9 6 6 6-6"></path></svg>
                   </div>
@@ -2202,23 +2442,31 @@
                 <label class="apple-field-label" for="edit-member-name">姓名</label>
                 <input id="edit-member-name" v-model="editMemberForm.name" type="text" required placeholder="請輸入業務真實姓名" class="apple-input">
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
-                <div class="min-w-0">
-                  <label class="apple-field-label" for="edit-perm">編輯</label>
-                  <div class="relative">
-                    <select id="edit-perm" v-model="editMemberForm.editPermission" class="apple-input !pr-9 text-xs font-semibold appearance-none cursor-pointer">
-                      <option value="編輯">編輯</option>
-                      <option value="檢視">檢視</option>
-                    </select>
-                    <svg class="apple-svg w-4 h-4 text-[#6E6E73] pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" stroke="currentColor"><path d="m6 9 6 6 6-6"></path></svg>
-                  </div>
-                </div>
+              <div class="flex flex-col gap-4 min-w-0">
                 <div class="min-w-0">
                   <label class="apple-field-label" for="edit-view-ov">總覽</label>
                   <div class="relative">
-                    <select id="edit-view-ov" v-model="editMemberForm.canViewOverview" class="apple-input !pr-9 text-xs font-semibold appearance-none cursor-pointer">
-                      <option value="關閉">關閉</option>
-                      <option value="開啟">開啟</option>
+                    <select id="edit-view-ov" v-model="editMemberForm.canViewOverview"
+                            :disabled="!isBoss &amp;&amp; editMemberForm.targetMemberId === currentUser.memberId"
+                            class="apple-input !pr-9 text-xs font-semibold appearance-none cursor-pointer">
+                      <option value="關閉">關閉（不顯示總覽頁）</option>
+                      <option value="個人檢視權">個人檢視權（僅檢視本人數據）</option>
+                      <option value="全員檢視權">全員檢視權（唯讀檢視全員數據）</option>
+                      <option value="全員編輯權">全員編輯權（管理業務與權限）</option>
+                    </select>
+                    <svg class="apple-svg w-4 h-4 text-[#6E6E73] pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" stroke="currentColor"><path d="m6 9 6 6 6-6"></path></svg>
+                  </div>
+                  <p v-if="!isBoss &amp;&amp; editMemberForm.targetMemberId === currentUser.memberId" class="text-[11px] text-[#9E6865] mt-1.5 leading-relaxed">為避免鎖定管理權限，無法自行降級或關閉本帳號總覽權限。</p>
+                </div>
+                <div class="min-w-0">
+                  <label class="apple-field-label" for="edit-perm">名片</label>
+                  <div class="relative">
+                    <select id="edit-perm" v-model="editMemberForm.editPermission" class="apple-input !pr-9 text-xs font-semibold appearance-none cursor-pointer">
+                      <option value="關閉">關閉（不開放名片頁）</option>
+                      <option value="個人檢視權">個人檢視權（僅瀏覽本人名片）</option>
+                      <option value="個人編輯權">個人編輯權（編輯本人名片）</option>
+                      <option value="全員檢視權">全員檢視權（唯讀瀏覽全員名片）</option>
+                      <option value="全員編輯權">全員編輯權（編輯全員名片）</option>
                     </select>
                     <svg class="apple-svg w-4 h-4 text-[#6E6E73] pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" stroke="currentColor"><path d="m6 9 6 6 6-6"></path></svg>
                   </div>
@@ -2330,6 +2578,47 @@
     </transition>
 
     <transition name="fade">
+      <div v-if="showSyncPermModal" @click.self="closeSyncPermModal" class="fixed inset-0 bg-[#292526]/50 backdrop-blur-md z-[138] flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-[28px] p-6 sm:p-7 shadow-[0_24px_64px_rgba(41,37,38,0.22)] ring-1 ring-[rgba(41,37,38,0.06)] max-h-[90vh] overflow-y-auto">
+          <div class="w-14 h-14 bg-[#FDF6F5] text-[#C18683] rounded-full flex items-center justify-center mx-auto mb-4">
+            <svg class="apple-svg w-6 h-6" viewBox="0 0 24 24" stroke="currentColor"><path d="m17 2 4 4-4 4"></path><path d="M3 11v-1a4 4 0 0 1 4-4h14"></path><path d="m7 22-4-4 4-4"></path><path d="M21 13v1a4 4 0 0 1-4 4H3"></path></svg>
+          </div>
+          <h3 class="text-lg font-bold tracking-tight text-[#292526] text-center mb-2">同步其他業務</h3>
+          <p class="text-xs text-[#6E6E73] text-center leading-relaxed mb-5 break-words">將「{{ syncPermTarget.displayLabel }}」目前的權限套用至其他 {{ syncTargetPreviewCount }} 位在線業務。</p>
+          <div class="bg-[#F5F5F7] rounded-2xl p-4 space-y-3 mb-4">
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-xs font-semibold text-[#6E6E73] shrink-0">總覽</span>
+              <span class="text-xs font-semibold px-3 py-1 rounded-full border" :class="getOverviewPermBadgeClass(syncPermTarget.canViewOverview)">{{ syncPermTarget.canViewOverview }}</span>
+            </div>
+            <div class="border-t border-[rgba(41,37,38,0.08)]"></div>
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-xs font-semibold text-[#6E6E73] shrink-0">名片</span>
+              <span class="text-xs font-semibold px-3 py-1 rounded-full border" :class="getCardPermBadgeClass(syncPermTarget.editPermission)">{{ syncPermTarget.editPermission }}</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-[#86868B] leading-relaxed text-center mb-6">
+            預設略過老闆主帳號與已封存業務<template v-if="!isBoss &amp;&amp; syncPermTarget.canViewOverview !== '全員編輯權'">，並保護您目前登入的帳號不降級</template>。
+          </p>
+          <div class="pt-4 border-t border-[rgba(41,37,38,0.08)] flex items-center justify-center gap-8">
+            <div class="flex flex-col items-center gap-1.5">
+              <button type="button" @click="closeSyncPermModal" :disabled="isMutatingEnterprise" title="取消同步" aria-label="取消同步" class="apple-icon-btn !w-12 !h-12">
+                <svg class="apple-svg w-5 h-5" viewBox="0 0 24 24" stroke="currentColor"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+              </button>
+              <span class="text-[11px] font-semibold text-[#86868B]">取消</span>
+            </div>
+            <div class="flex flex-col items-center gap-1.5">
+              <button type="button" @click="confirmSyncPermissions" :disabled="isMutatingEnterprise || syncTargetPreviewCount === 0" title="確認同步權限" aria-label="確認同步權限" class="apple-icon-btn apple-icon-btn-rose !w-12 !h-12 shadow-sm">
+                <svg v-if="isMutatingEnterprise" class="apple-svg w-5 h-5 animate-spin" viewBox="0 0 24 24" stroke="currentColor"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>
+                <svg v-else class="apple-svg w-5 h-5" viewBox="0 0 24 24" stroke="currentColor"><path d="m5 12 4.5 4.5L19 7"></path></svg>
+              </button>
+              <span class="text-[11px] font-semibold text-[#9E6865]">{{ isMutatingEnterprise ? '同步中' : '同步' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </transition>
+
+    <transition name="fade">
       <div v-if="lightboxImage.show" @click.self="closeLightbox" class="fixed inset-0 bg-[#1C1C1E]/88 backdrop-blur-md z-[145] flex items-center justify-center p-4">
         <div class="relative max-w-2xl w-full flex flex-col items-center gap-3">
           <button type="button" @click="closeLightbox" title="關閉預覽" aria-label="關閉預覽" class="self-end apple-icon-btn !bg-white/15 !text-white hover:!bg-white/25">
@@ -2341,7 +2630,7 @@
       </div>
     </transition>
 
-    <a v-show="!isMediaModalOpen &amp;&amp; !isCropModalOpen &amp;&amp; !confirmModal.show &amp;&amp; !showAddMemberModal &amp;&amp; !showEditMemberModal &amp;&amp; !showResetPwdModal &amp;&amp; !showDeleteMemberModal &amp;&amp; !lightboxImage.show"
+    <a v-show="!isMediaModalOpen &amp;&amp; !isCropModalOpen &amp;&amp; !confirmModal.show &amp;&amp; !showAddMemberModal &amp;&amp; !showEditMemberModal &amp;&amp; !showResetPwdModal &amp;&amp; !showDeleteMemberModal &amp;&amp; !showSyncPermModal &amp;&amp; !lightboxImage.show"
        href="https://lin.ee/UttK6WA"
        target="_blank"
        rel="noopener noreferrer"
@@ -2412,28 +2701,108 @@
         let overviewChartInstance = null;
 
         
+        const normalizeOverviewPerm = (rawVal) => {
+            const s = String(rawVal || '').trim();
+            if (s === '全員編輯權') return '全員編輯權';
+            if (s === '開啟' || s === '全員檢視權') return '全員檢視權';
+            if (s === '個人檢視權') return '個人檢視權';
+            return '關閉';
+        };
+        const normalizeCardPerm = (rawVal) => {
+            const s = String(rawVal || '').trim();
+            if (s === '關閉') return '關閉';
+            if (s === '檢視' || s === '個人檢視權') return '個人檢視權';
+            if (s === '全員檢視權') return '全員檢視權';
+            if (s === '全員編輯權') return '全員編輯權';
+            return '個人編輯權';
+        };
+
+        const getOverviewPermSelectClass = (perm) => {
+            const p = normalizeOverviewPerm(perm);
+            if (p === '全員編輯權') return 'is-full-edit';
+            if (p === '全員檢視權') return 'is-full-view';
+            if (p === '個人檢視權') return 'is-self-view';
+            return 'is-closed';
+        };
+        const getCardPermSelectClass = (perm) => {
+            const p = normalizeCardPerm(perm);
+            if (p === '全員編輯權') return 'is-full-edit';
+            if (p === '全員檢視權') return 'is-full-view';
+            if (p === '個人編輯權') return 'is-self-edit';
+            if (p === '個人檢視權') return 'is-self-view';
+            return 'is-closed';
+        };
+        const getOverviewPermBadgeClass = (perm) => {
+            const p = normalizeOverviewPerm(perm);
+            if (p === '全員編輯權') return 'bg-[#FDF6F5] text-[#9E6865] border-[#C18683]/30';
+            if (p === '全員檢視權') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+            if (p === '個人檢視權') return 'bg-amber-50 text-amber-700 border-amber-200';
+            return 'bg-white text-[#86868B] border-[rgba(41,37,38,0.10)]';
+        };
+        const getCardPermBadgeClass = (perm) => {
+            const p = normalizeCardPerm(perm);
+            if (p === '全員編輯權') return 'bg-[#FDF6F5] text-[#9E6865] border-[#C18683]/30';
+            if (p === '全員檢視權') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+            if (p === '個人編輯權') return 'bg-blue-50 text-blue-700 border-blue-200';
+            if (p === '個人檢視權') return 'bg-amber-50 text-amber-700 border-amber-200';
+            return 'bg-white text-[#86868B] border-[rgba(41,37,38,0.10)]';
+        };
+
+        
         const showAddMemberModal = ref(false);
         const showAddMemberPwd = ref(false);
-        const addMemberForm = ref({ tabName: '', name: '', email: '', password: '', editPermission: '編輯', canViewOverview: '關閉' });
+        const addMemberForm = ref({ tabName: '', name: '', email: '', password: '', editPermission: '個人編輯權', canViewOverview: '關閉' });
         const showEditMemberModal = ref(false);
-        const editMemberForm = ref({ targetMemberId: '', tabName: '', name: '', editPermission: '編輯', canViewOverview: '關閉' });
+        const editMemberForm = ref({ targetMemberId: '', tabName: '', name: '', editPermission: '個人編輯權', canViewOverview: '關閉' });
         const showResetPwdModal = ref(false);
         const showResetPwd = ref(false);
         const resetPwdForm = ref({ targetMemberId: '', displayLabel: '', email: '', newPassword: '' });
         const showDeleteMemberModal = ref(false);
         const deleteMemberTarget = ref({ memberId: '', displayLabel: '', name: '' });
         const deleteConfirmChecked = ref(false);
+        const showSyncPermModal = ref(false);
+        const syncPermTarget = ref({ memberId: '', displayLabel: '', canViewOverview: '關閉', editPermission: '個人編輯權' });
         const lightboxImage = ref({ show: false, url: '', caption: '' });
 
         
         const isBoss = computed(() => Boolean(currentUser.value && currentUser.value.role === 'boss'));
-        const isOverviewCapable = computed(() => Boolean(
-            isBoss.value || (currentUser.value && currentUser.value.role === 'member' && currentUser.value.canViewOverview === '開啟')
+        const isOverviewSelfOnly = computed(() => Boolean(
+            currentUser.value && currentUser.value.role === 'member' && normalizeOverviewPerm(currentUser.value.canViewOverview) === '個人檢視權'
         ));
-        const showEnterpriseTabBar = computed(() => isOverviewCapable.value);
-        const activeEnterpriseTabs = computed(() => enterpriseMembers.value.filter(m => m.role === 'member' && m.tabStatus !== '已封存'));
+        const isEnterpriseManager = computed(() => Boolean(
+            isBoss.value || (currentUser.value && currentUser.value.role === 'member' && normalizeOverviewPerm(currentUser.value.canViewOverview) === '全員編輯權')
+        ));
+        const isOverviewCapable = computed(() => Boolean(
+            isBoss.value || (currentUser.value && currentUser.value.role === 'member' && normalizeOverviewPerm(currentUser.value.canViewOverview) !== '關閉')
+        ));
+        const canViewOwnCard = computed(() => Boolean(
+            !currentUser.value || currentUser.value.role !== 'member' || normalizeCardPerm(currentUser.value.editPermission) !== '關閉'
+        ));
+        const canSwitchAllCards = computed(() => Boolean(
+            isBoss.value || (currentUser.value && currentUser.value.role === 'member' && ['全員檢視權', '全員編輯權'].includes(normalizeCardPerm(currentUser.value.editPermission)))
+        ));
+        const canEditAllCards = computed(() => Boolean(
+            isBoss.value || (currentUser.value && currentUser.value.role === 'member' && normalizeCardPerm(currentUser.value.editPermission) === '全員編輯權')
+        ));
+        const isAllPermissionsClosed = computed(() => Boolean(
+            currentUser.value && currentUser.value.role === 'member' && !isOverviewCapable.value && !canViewOwnCard.value
+        ));
+        const showEnterpriseTabBar = computed(() => Boolean(
+            isOverviewCapable.value || canSwitchAllCards.value || isEnterpriseManager.value
+        ));
+        const activeEnterpriseTabs = computed(() => {
+            if (!canSwitchAllCards.value) return [];
+            const selfId = currentUser.value ? currentUser.value.memberId : '';
+            return enterpriseMembers.value.filter(m => {
+                if (m.tabStatus === '已封存') return false;
+                if (m.memberId === selfId) return false;
+                return m.role === 'member' || (!isBoss.value && m.role === 'boss');
+            });
+        });
         const activeMemberCount = computed(() => {
-            if (isBoss.value && enterpriseMembers.value.length > 0) return activeEnterpriseTabs.value.length;
+            if ((isEnterpriseManager.value || canSwitchAllCards.value) && enterpriseMembers.value.length > 0) {
+                return enterpriseMembers.value.filter(m => m.role === 'member' && m.tabStatus !== '已封存').length;
+            }
             if (overviewData.value && typeof overviewData.value.activeMemberCount === 'number') return overviewData.value.activeMemberCount;
             return 0;
         });
@@ -2441,11 +2810,23 @@
             if (overviewData.value && typeof overviewData.value.activeMemberCount === 'number') return overviewData.value.activeMemberCount;
             return activeMemberCount.value;
         });
+        const syncTargetPreviewCount = computed(() => {
+            const srcId = syncPermTarget.value.memberId;
+            const selfId = currentUser.value ? currentUser.value.memberId : '';
+            const protectSelf = !isBoss.value && normalizeOverviewPerm(syncPermTarget.value.canViewOverview) !== '全員編輯權';
+            return enterpriseMembers.value.filter(m => {
+                if (m.role !== 'member' || m.tabStatus === '已封存') return false;
+                if (m.memberId === srcId) return false;
+                if (protectSelf && m.memberId === selfId) return false;
+                return true;
+            }).length;
+        });
         const isEditingOtherMember = computed(() => Boolean(
-            isBoss.value && currentUser.value && activeTargetMemberId.value && activeTargetMemberId.value !== currentUser.value.memberId
+            canSwitchAllCards.value && currentUser.value && activeTargetMemberId.value && activeTargetMemberId.value !== currentUser.value.memberId
         ));
         const isReadOnlyMember = computed(() => Boolean(
-            currentUser.value && currentUser.value.role === 'member' && currentUser.value.editPermission === '檢視' && !isBoss.value
+            !isBoss.value && currentUser.value && currentUser.value.role === 'member' &&
+            ['關閉', '個人檢視權', '全員檢視權'].includes(normalizeCardPerm(currentUser.value.editPermission))
         ));
 
         const getActiveMemberId = () => activeTargetMemberId.value || (currentUser.value ? currentUser.value.memberId : '');
@@ -2454,6 +2835,7 @@
 
         const sanitizeUserForStorage = (userObj) => {
             if (!userObj || typeof userObj !== 'object') return null;
+            const role = userObj.role || 'solo';
             return {
                 memberId: userObj.memberId || '',
                 email: userObj.email || '',
@@ -2461,11 +2843,11 @@
                 folderId: userObj.folderId || '',
                 profileFolderId: userObj.profileFolderId || '',
                 slideFolderId: userObj.slideFolderId || '',
-                role: userObj.role || 'solo',
+                role: role,
                 enterpriseId: userObj.enterpriseId || '',
                 tabName: userObj.tabName || '',
-                editPermission: userObj.editPermission === '檢視' ? '檢視' : '編輯',
-                canViewOverview: userObj.canViewOverview === '開啟' ? '開啟' : '關閉',
+                editPermission: role === 'boss' ? '全員編輯權' : (role === 'member' ? normalizeCardPerm(userObj.editPermission) : '個人編輯權'),
+                canViewOverview: role === 'boss' ? '全員編輯權' : (role === 'member' ? normalizeOverviewPerm(userObj.canViewOverview) : '關閉'),
                 bossIncludeInRank: userObj.bossIncludeInRank !== false,
                 enterpriseExpiryDate: userObj.enterpriseExpiryDate || ''
             };
@@ -2483,11 +2865,329 @@
             minimalConfig: defaultMinimalConfig()
         });
 
+        
+        const SWR_PREFIX = 'ruby_swr_v1_';
+        const SWR_STALE_MS = 20000;
+        let cardBundleCache = {};
+        let cardBundleSignature = {};
+        let overviewSignatureMap = {};
+        let overviewFetchedAtMap = {};
+        let chartRafId = null;
+
+        const safeJsonGet = (key) => {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) {
+                return null;
+            }
+        };
+
+        const safeStorageClearByPrefix = (prefix) => {
+            try {
+                const keysToRemove = [];
+                for (let i = 0; i < localStorage.length; i++) {
+                    const k = localStorage.key(i);
+                    if (k && k.startsWith(prefix)) keysToRemove.push(k);
+                }
+                keysToRemove.forEach(k => localStorage.removeItem(k));
+            } catch (e) {}
+        };
+
+        const safeJsonSet = (key, value) => {
+            try {
+                const raw = JSON.stringify(value);
+                if (raw.length > 350000) return;
+                localStorage.setItem(key, raw);
+            } catch (e) {
+                try {
+                    safeStorageClearByPrefix(SWR_PREFIX + 'ov_');
+                    const rawRetry = JSON.stringify(value);
+                    if (rawRetry.length <= 200000) localStorage.setItem(key, rawRetry);
+                } catch (e2) {}
+            }
+        };
+
+        const getUserCacheScopeId = () => (currentUser.value && currentUser.value.memberId) ? String(currentUser.value.memberId) : '';
+        const getOverviewStorageKey = (cacheKey) => SWR_PREFIX + 'ov_' + getUserCacheScopeId() + '_' + cacheKey;
+        const getMembersStorageKey = () => SWR_PREFIX + 'members_' + getUserCacheScopeId();
+        const getCardStorageKey = (targetId) => SWR_PREFIX + 'card_' + getUserCacheScopeId() + '_' + String(targetId || '');
+
+        const buildOverviewSignature = (data) => {
+            if (!data) return '';
+            try {
+                return JSON.stringify({
+                    scope: data.overviewScope,
+                    boss: data.bossIncludeInRank,
+                    cnt: data.activeMemberCount,
+                    labels: data.labels,
+                    members: data.members,
+                    timeline: data.timelineByMember,
+                    details: data.buttonDetails
+                });
+            } catch (e) {
+                return '';
+            }
+        };
+
+        const persistOverviewSnapshot = (cacheKey, data) => {
+            const uid = getUserCacheScopeId();
+            if (!uid || !data) return;
+            const ts = Date.now();
+            const sig = buildOverviewSignature(data);
+            overviewFetchedAtMap[cacheKey] = ts;
+            overviewSignatureMap[cacheKey] = sig;
+            safeJsonSet(getOverviewStorageKey(cacheKey), { ts: ts, sig: sig, data: data });
+        };
+
+        const readOverviewSnapshot = (cacheKey) => {
+            const uid = getUserCacheScopeId();
+            if (!uid) return null;
+            const entry = safeJsonGet(getOverviewStorageKey(cacheKey));
+            if (!entry || !entry.data) return null;
+            return entry;
+        };
+
+        const persistMembersSnapshot = (membersList, meta = {}) => {
+            const uid = getUserCacheScopeId();
+            if (!uid || !Array.isArray(membersList)) return;
+            safeJsonSet(getMembersStorageKey(), {
+                ts: Date.now(),
+                members: membersList,
+                bossIncludeInRank: typeof meta.bossIncludeInRank === 'boolean' ? meta.bossIncludeInRank : overviewBossIncludeInRank.value,
+                enterpriseExpiryDate: meta.enterpriseExpiryDate || (currentUser.value ? currentUser.value.enterpriseExpiryDate : '') || '',
+                activeMemberCount: typeof meta.activeMemberCount === 'number'
+                    ? meta.activeMemberCount
+                    : membersList.filter(m => m.role === 'member' && m.tabStatus !== '已封存').length
+            });
+        };
+
+        const readMembersSnapshot = () => {
+            const uid = getUserCacheScopeId();
+            if (!uid) return null;
+            const entry = safeJsonGet(getMembersStorageKey());
+            if (!entry || !Array.isArray(entry.members)) return null;
+            return entry;
+        };
+
+        const stripTokenFromBundle = (bundle) => {
+            if (!bundle || typeof bundle !== 'object') return null;
+            return {
+                memberId: bundle.memberId || '',
+                profile: bundle.profile ? { ...bundle.profile, lineToken: '' } : defaultProfileState(),
+                buttons: Array.isArray(bundle.buttons) ? bundle.buttons : [],
+                slides: Array.isArray(bundle.slides) ? bundle.slides : []
+            };
+        };
+
+        const buildBundleSignature = (bundle) => {
+            const clean = stripTokenFromBundle(bundle);
+            if (!clean) return '';
+            try { return JSON.stringify(clean); } catch (e) { return ''; }
+        };
+
+        const persistCardSnapshot = (targetId, bundle) => {
+            const uid = getUserCacheScopeId();
+            const tid = String(targetId || '').trim();
+            if (!uid || !tid || !bundle) return;
+            const ts = Date.now();
+            const clean = stripTokenFromBundle(bundle);
+            const sig = buildBundleSignature(clean);
+            cardBundleCache[tid] = { ts: ts, sig: sig, data: bundle };
+            cardBundleSignature[tid] = sig;
+            safeJsonSet(getCardStorageKey(tid), { ts: ts, sig: sig, data: clean });
+        };
+
+        const readCardSnapshot = (targetId) => {
+            const uid = getUserCacheScopeId();
+            const tid = String(targetId || '').trim();
+            if (!uid || !tid) return null;
+            if (cardBundleCache[tid] && cardBundleCache[tid].data) return cardBundleCache[tid];
+            const entry = safeJsonGet(getCardStorageKey(tid));
+            if (!entry || !entry.data) return null;
+            cardBundleCache[tid] = entry;
+            cardBundleSignature[tid] = entry.sig || buildBundleSignature(entry.data);
+            return entry;
+        };
+
+        const invalidateCardCache = (targetId) => {
+            const tid = String(targetId || '').trim();
+            if (!tid) return;
+            delete cardBundleCache[tid];
+            delete cardBundleSignature[tid];
+            try { localStorage.removeItem(getCardStorageKey(tid)); } catch (e) {}
+        };
+
+        const buildRawSnapshotFromCurrentState = () => {
+            const pCopy = { ...profile.value, lineToken: '' };
+            const bRaw = buttons.value.map((b, idx) => ({
+                id: b.id,
+                title: b.title || '',
+                url: buildFinalLink(b.type, b.linkValue),
+                color: b.color || '#d4af37',
+                textColor: b.textColor || '#000000',
+                iconUrl: b.iconUrl || '',
+                clicks: b.clicks || 0,
+                sort: idx + 1,
+                btnType: b.btnType || 'button',
+                imageUrls: Array.isArray(b.images) ? b.images.map(img => img.url).join(',') : (b.imageUrls || ''),
+                imageDetails: Array.isArray(b.images) ? JSON.stringify(b.images) : (b.imageDetails || ''),
+                font: b.font || '預設字體'
+            }));
+            const sRaw = slides.value.map((s, idx) => ({
+                id: s.id,
+                sort: idx + 1,
+                imageUrl: s.imageUrl || '',
+                buttonFont: s.buttonFont || '預設字體',
+                buttonTextColor: s.buttonTextColor || '#ffffff',
+                bgColor: s.bgColor || '#ffffff',
+                buttons: (s.buttons || []).map(b => ({
+                    text: b.title || '',
+                    color: b.color || '#6C0B22',
+                    type: b.type || 'url',
+                    clicks: b.clicks || 0,
+                    url: buildFinalLink(b.type, b.linkValue)
+                }))
+            }));
+            return { memberId: getActiveMemberId(), profile: pCopy, buttons: bRaw, slides: sRaw };
+        };
+
         const invalidateOverviewCache = () => {
             overviewCacheByPeriod.value = {};
+            overviewSignatureMap = {};
+            overviewFetchedAtMap = {};
+            const uid = getUserCacheScopeId();
+            if (uid) safeStorageClearByPrefix(SWR_PREFIX + 'ov_' + uid + '_');
+        };
+
+        const clearAllUserSnapshots = () => {
+            overviewCacheByPeriod.value = {};
+            cardBundleCache = {};
+            cardBundleSignature = {};
+            overviewSignatureMap = {};
+            overviewFetchedAtMap = {};
+            safeStorageClearByPrefix(SWR_PREFIX);
+        };
+
+        const sortMembersListLocal = (list) => [...list].sort((a, b) => {
+            if (a.role === 'boss' && b.role !== 'boss') return -1;
+            if (a.role !== 'boss' && b.role === 'boss') return 1;
+            if (a.tabStatus !== b.tabStatus) return a.tabStatus === '使用中' ? -1 : 1;
+            return String(a.displayLabel || '').localeCompare(String(b.displayLabel || ''), 'zh-Hant');
+        });
+
+        const persistAllOverviewCaches = () => {
+            Object.keys(overviewCacheByPeriod.value).forEach(k => {
+                persistOverviewSnapshot(k, overviewCacheByPeriod.value[k]);
+            });
+        };
+
+        const patchEnterpriseMemberInCaches = (targetMemberId, patchFields) => {
+            const tid = String(targetMemberId || '').trim();
+            if (!tid || !patchFields) return;
+            const applyPatch = (m) => {
+                if (m.memberId !== tid) return m;
+                const merged = { ...m, ...patchFields };
+                if (patchFields.name !== undefined || patchFields.tabName !== undefined) {
+                    merged.displayLabel = (merged.tabName || merged.name || merged.memberId);
+                }
+                return merged;
+            };
+            const nextEnterpriseMembers = sortMembersListLocal(enterpriseMembers.value.map(applyPatch));
+            enterpriseMembers.value = nextEnterpriseMembers;
+            persistMembersSnapshot(nextEnterpriseMembers);
+
+            const curKey = getOverviewCacheKey(overviewTimeMode.value, overviewYear.value, overviewMonth.value);
+            Object.keys(overviewCacheByPeriod.value).forEach(k => {
+                const ov = overviewCacheByPeriod.value[k];
+                if (!ov || !Array.isArray(ov.members)) return;
+                const nextMembers = sortMembersListLocal(ov.members.map(applyPatch));
+                const nextActiveCount = ov.overviewScope === 'self'
+                    ? 1
+                    : nextMembers.filter(m => m.role === 'member' && m.tabStatus !== '已封存').length;
+                const patchedTarget = nextMembers.find(m => m.memberId === tid);
+                const nextDetails = Array.isArray(ov.buttonDetails)
+                    ? ov.buttonDetails.map(d => {
+                        if (d.memberId !== tid || !patchedTarget) return d;
+                        return {
+                            ...d,
+                            memberLabel: patchedTarget.displayLabel,
+                            memberTabStatus: patchedTarget.tabStatus
+                        };
+                    })
+                    : [];
+                const nextOv = { ...ov, members: nextMembers, activeMemberCount: nextActiveCount, buttonDetails: nextDetails };
+                overviewCacheByPeriod.value[k] = nextOv;
+                persistOverviewSnapshot(k, nextOv);
+                if (k === curKey) overviewData.value = nextOv;
+            });
+        };
+
+        const prependEnterpriseMemberToCaches = (newMemberObj, explicitActiveCount) => {
+            if (!newMemberObj || !newMemberObj.memberId) return;
+            const baseMember = {
+                ...newMemberObj,
+                avatarUrl: newMemberObj.avatarUrl || '',
+                customUrl: newMemberObj.customUrl || '',
+                shareSuccessCount: 0,
+                shareClickCount: 0,
+                buttonClickCount: 0
+            };
+            if (!enterpriseMembers.value.some(m => m.memberId === baseMember.memberId)) {
+                const nextList = sortMembersListLocal([...enterpriseMembers.value, baseMember]);
+                enterpriseMembers.value = nextList;
+                persistMembersSnapshot(nextList, { activeMemberCount: explicitActiveCount });
+            }
+            const curKey = getOverviewCacheKey(overviewTimeMode.value, overviewYear.value, overviewMonth.value);
+            Object.keys(overviewCacheByPeriod.value).forEach(k => {
+                const ov = overviewCacheByPeriod.value[k];
+                if (!ov || ov.overviewScope === 'self' || !Array.isArray(ov.members)) return;
+                if (ov.members.some(m => m.memberId === baseMember.memberId)) return;
+                const nextMembers = sortMembersListLocal([...ov.members, baseMember]);
+                const labelsLen = Array.isArray(ov.labels) ? ov.labels.length : 0;
+                const emptySlots = [];
+                for (let i = 0; i < labelsLen; i++) emptySlots.push({ s: 0, c: 0, b: 0 });
+                const nextTimeline = { ...(ov.timelineByMember || {}), [baseMember.memberId]: emptySlots };
+                const nextActiveCount = typeof explicitActiveCount === 'number'
+                    ? explicitActiveCount
+                    : nextMembers.filter(m => m.role === 'member' && m.tabStatus !== '已封存').length;
+                const nextOv = { ...ov, members: nextMembers, timelineByMember: nextTimeline, activeMemberCount: nextActiveCount };
+                overviewCacheByPeriod.value[k] = nextOv;
+                persistOverviewSnapshot(k, nextOv);
+                if (k === curKey) overviewData.value = nextOv;
+            });
+        };
+
+        const removeEnterpriseMemberFromCaches = (targetMemberId) => {
+            const tid = String(targetMemberId || '').trim();
+            if (!tid) return;
+            const nextList = enterpriseMembers.value.filter(m => m.memberId !== tid);
+            enterpriseMembers.value = nextList;
+            persistMembersSnapshot(nextList);
+
+            const curKey = getOverviewCacheKey(overviewTimeMode.value, overviewYear.value, overviewMonth.value);
+            Object.keys(overviewCacheByPeriod.value).forEach(k => {
+                const ov = overviewCacheByPeriod.value[k];
+                if (!ov || !Array.isArray(ov.members)) return;
+                const nextMembers = ov.members.filter(m => m.memberId !== tid);
+                const nextDetails = Array.isArray(ov.buttonDetails) ? ov.buttonDetails.filter(d => d.memberId !== tid) : [];
+                const nextTimeline = { ...(ov.timelineByMember || {}) };
+                delete nextTimeline[tid];
+                const nextActiveCount = ov.overviewScope === 'self'
+                    ? 1
+                    : nextMembers.filter(m => m.role === 'member' && m.tabStatus !== '已封存').length;
+                const nextOv = { ...ov, members: nextMembers, buttonDetails: nextDetails, timelineByMember: nextTimeline, activeMemberCount: nextActiveCount };
+                overviewCacheByPeriod.value[k] = nextOv;
+                persistOverviewSnapshot(k, nextOv);
+                if (k === curKey) overviewData.value = nextOv;
+            });
         };
 
         const destroyOverviewChart = () => {
+            if (chartRafId !== null) {
+                cancelAnimationFrame(chartRafId);
+                chartRafId = null;
+            }
             if (overviewChartInstance) {
                 try { overviewChartInstance.destroy(); } catch (e) {}
                 overviewChartInstance = null;
@@ -2864,74 +3564,109 @@
             el.style.height = Math.max(116, el.scrollHeight + extraLineHeight) + 'px';
         };
 
-        const loadDashboardData = async (explicitTargetId = null) => {
+        const applyCardBundleToState = (bundle, preserveTokenIfEmpty = false) => {
+            if (!bundle || typeof bundle !== 'object') return;
+            const pData = bundle.profile || {};
+            const mergedMinimal = { ...defaultMinimalConfig(), ...(pData.minimalConfig || {}) };
+            const nextToken = (preserveTokenIfEmpty && !pData.lineToken && profile.value.lineToken)
+                ? profile.value.lineToken
+                : (pData.lineToken || '');
+            profile.value = { ...defaultProfileState(), ...pData, lineToken: nextToken, minimalConfig: mergedMinimal };
+            if (!profile.value.titleFont) profile.value.titleFont = '預設字體';
+            if (!profile.value.bioFont) profile.value.bioFont = '預設字體';
+
+            const bList = Array.isArray(bundle.buttons) ? bundle.buttons : [];
+            buttons.value = bList.map(b => {
+                const parsed = parseLink(b.url);
+                let parsedImages = [];
+                if (b['圖片詳細設定'] || b.imageDetails) {
+                    try { parsedImages = JSON.parse(b['圖片詳細設定'] || b.imageDetails); } catch (e) {}
+                }
+                if (parsedImages.length === 0 && (b['圖片清單'] || b.imageUrls)) {
+                    parsedImages = (b['圖片清單'] || b.imageUrls).split(',').map(u => ({ url: u.trim(), linkType: 'url', linkValue: '' })).filter(img => img.url !== '');
+                }
+                return {
+                    ...b,
+                    type: parsed.type,
+                    linkValue: parsed.value,
+                    textColor: b.textColor || '#000000',
+                    font: b.font || '預設字體',
+                    btnType: b.btnType || b['按鈕類型'] || 'button',
+                    images: parsedImages,
+                    currentImgIdx: 0
+                };
+            });
+
+            const sList = Array.isArray(bundle.slides) ? bundle.slides : [];
+            slides.value = sList.map(s => ({
+                ...s,
+                id: s.id || createUniqueId('sld'),
+                buttons: (s.buttons || []).map(b => {
+                    const parsed = parseLink(b.url);
+                    return { ...b, type: b.type || parsed.type, title: b.text, linkValue: parsed.value };
+                })
+            }));
+
+            syncMasterSlideAspectRatio();
+            nextTick(() => { autoResize('bio-textarea-edit'); });
+        };
+
+        const isUserEditingCardInput = () => {
+            const el = document.activeElement;
+            if (!el) return false;
+            const tag = String(el.tagName || '').toUpperCase();
+            return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+        };
+
+        const loadDashboardData = async (explicitTargetId = null, opts = {}) => {
             if (!currentUser.value) return;
             const actorId = currentUser.value.memberId;
             const targetId = String(explicitTargetId || activeTargetMemberId.value || actorId).trim();
             const reqId = ++activeSwitchRequestId.value;
-            isFetchingData.value = true;
+            const forceRefresh = Boolean(opts.forceRefresh);
+
+            
+            const cached = !forceRefresh ? readCardSnapshot(targetId) : null;
+            const hasCache = Boolean(cached && cached.data);
+            if (hasCache) {
+                applyCardBundleToState(cached.data, false);
+                isFetchingData.value = false;
+            } else {
+                profile.value = defaultProfileState();
+                buttons.value = [];
+                slides.value = [];
+                isFetchingData.value = true;
+            }
 
             try {
-                const [pRes, bRes, sRes] = await Promise.all([
-                    apiCall({ action: 'getProfile', actorMemberId: actorId, targetMemberId: targetId, memberId: targetId }),
-                    apiCall({ action: 'getButtons', actorMemberId: actorId, targetMemberId: targetId, memberId: targetId }),
-                    apiCall({ action: 'getSlides', actorMemberId: actorId, targetMemberId: targetId, memberId: targetId })
-                ]);
+                const res = await apiCall({
+                    action: 'getDashboardBundle',
+                    actorMemberId: actorId,
+                    targetMemberId: targetId,
+                    memberId: targetId,
+                    forceRefresh: forceRefresh
+                });
 
                 
                 if (reqId !== activeSwitchRequestId.value) return;
 
-                if (pRes && pRes.status === 'success' && pRes.data) {
-                    const mergedMinimal = { ...defaultMinimalConfig(), ...(pRes.data.minimalConfig || {}) };
-                    profile.value = { ...defaultProfileState(), ...pRes.data, minimalConfig: mergedMinimal };
-                    if (!profile.value.titleFont) profile.value.titleFont = '預設字體';
-                    if (!profile.value.bioFont) profile.value.bioFont = '預設字體';
-                } else if (pRes && pRes.status === 'error') {
-                    showToast(pRes.message || '無法讀取名片資料', 'error');
-                }
+                if (res && res.status === 'success' && res.data) {
+                    const prevSig = cardBundleSignature[targetId] || '';
+                    const nextSig = buildBundleSignature(res.data);
+                    persistCardSnapshot(targetId, res.data);
 
-                if (bRes && bRes.status === 'success' && Array.isArray(bRes.data)) {
-                    buttons.value = bRes.data.map(b => {
-                        const parsed = parseLink(b.url);
-                        let parsedImages = [];
-                        if (b['圖片詳細設定'] || b.imageDetails) {
-                            try { parsedImages = JSON.parse(b['圖片詳細設定'] || b.imageDetails); } catch(e) {}
-                        }
-                        if (parsedImages.length === 0 && (b['圖片清單'] || b.imageUrls)) {
-                            parsedImages = (b['圖片清單'] || b.imageUrls).split(',').map(u => ({ url: u.trim(), linkType: 'url', linkValue: '' })).filter(img => img.url !== '');
-                        }
-                        return {
-                            ...b,
-                            type: parsed.type,
-                            linkValue: parsed.value,
-                            textColor: b.textColor || '#000000',
-                            font: b.font || '預設字體',
-                            btnType: b.btnType || b['按鈕類型'] || 'button',
-                            images: parsedImages,
-                            currentImgIdx: 0
-                        };
-                    });
-                } else {
-                    buttons.value = [];
+                    if (!hasCache) {
+                        applyCardBundleToState(res.data, false);
+                    } else if (nextSig !== prevSig && !isUserEditingCardInput()) {
+                        applyCardBundleToState(res.data, true);
+                    } else if (res.data.profile && res.data.profile.lineToken && !profile.value.lineToken) {
+                        profile.value.lineToken = res.data.profile.lineToken;
+                    }
+                } else if (res && res.status === 'error' && !hasCache) {
+                    showToast(res.message || '無法讀取名片資料', 'error');
                 }
-
-                if (sRes && sRes.status === 'success' && Array.isArray(sRes.data)) {
-                    slides.value = sRes.data.map(s => ({
-                        ...s,
-                        id: s.id || createUniqueId('sld'),
-                        buttons: (s.buttons || []).map(b => {
-                            const parsed = parseLink(b.url);
-                            return { ...b, type: b.type || parsed.type, title: b.text, linkValue: parsed.value };
-                        })
-                    }));
-                } else {
-                    slides.value = [];
-                }
-
-                syncMasterSlideAspectRatio();
-                nextTick(() => { autoResize('bio-textarea-edit'); });
             } catch (e) {
-                if (reqId === activeSwitchRequestId.value && e.message !== '帳號已失效') {
+                if (reqId === activeSwitchRequestId.value && !hasCache && e.message !== '帳號已失效') {
                     showToast('載入失敗，請檢查網路狀態', 'error');
                 }
             } finally {
@@ -2941,13 +3676,34 @@
             }
         };
 
+        const normalizeMemberRecord = (m) => {
+            if (!m || typeof m !== 'object') return m;
+            const role = m.role || 'member';
+            return {
+                ...m,
+                editPermission: role === 'boss' ? '全員編輯權' : (role === 'member' ? normalizeCardPerm(m.editPermission) : '個人編輯權'),
+                canViewOverview: role === 'boss' ? '全員編輯權' : (role === 'member' ? normalizeOverviewPerm(m.canViewOverview) : '關閉')
+            };
+        };
+
         
         const loadEnterpriseMembers = async () => {
-            if (!isBoss.value || !currentUser.value) return;
+            if ((!isEnterpriseManager.value && !canSwitchAllCards.value) || !currentUser.value) return;
+            if (enterpriseMembers.value.length === 0) {
+                const cached = readMembersSnapshot();
+                if (cached && cached.members.length > 0) {
+                    enterpriseMembers.value = cached.members.map(normalizeMemberRecord);
+                    if (typeof cached.bossIncludeInRank === 'boolean') {
+                        overviewBossIncludeInRank.value = cached.bossIncludeInRank;
+                    }
+                }
+            }
             try {
                 const res = await apiCall({ action: 'getEnterpriseMembers', actorMemberId: currentUser.value.memberId });
                 if (res && res.status === 'success' && res.data) {
-                    enterpriseMembers.value = Array.isArray(res.data.members) ? res.data.members : [];
+                    const list = Array.isArray(res.data.members) ? res.data.members.map(normalizeMemberRecord) : [];
+                    enterpriseMembers.value = list;
+                    persistMembersSnapshot(list, res.data);
                     if (typeof res.data.bossIncludeInRank === 'boolean') {
                         overviewBossIncludeInRank.value = res.data.bossIncludeInRank;
                     }
@@ -2961,6 +3717,7 @@
 
         const setTargetMemberState = (memberObj) => {
             const mId = memberObj.memberId;
+            const role = memberObj.role || 'member';
             activeTargetMemberId.value = mId;
             activeTargetProfileInfo.value = {
                 memberId: mId,
@@ -2968,10 +3725,10 @@
                 name: memberObj.name || '',
                 tabName: memberObj.tabName || '',
                 displayLabel: memberObj.displayLabel || memberObj.tabName || memberObj.name || '',
-                role: memberObj.role || 'member',
+                role: role,
                 tabStatus: memberObj.tabStatus || '使用中',
-                editPermission: memberObj.editPermission === '檢視' ? '檢視' : '編輯',
-                canViewOverview: memberObj.canViewOverview === '開啟' ? '開啟' : '關閉',
+                editPermission: role === 'boss' ? '全員編輯權' : (role === 'member' ? normalizeCardPerm(memberObj.editPermission) : '個人編輯權'),
+                canViewOverview: role === 'boss' ? '全員編輯權' : (role === 'member' ? normalizeOverviewPerm(memberObj.canViewOverview) : '關閉'),
                 profileFolderId: memberObj.profileFolderId || ensureMemberImageCache(mId).profileFolderId || '',
                 slideFolderId: memberObj.slideFolderId || ensureMemberImageCache(mId).slideFolderId || ''
             };
@@ -2985,15 +3742,16 @@
             }
             activePaletteId.value = null;
             isOverviewActive.value = true;
-            loadEnterpriseOverview({ forceRefresh: false });
-            nextTick(() => {
-                if (overviewChartInstance) overviewChartInstance.resize();
-                renderOrUpdateOverviewChart();
-            });
+            loadEnterpriseOverview({ forceRefresh: false, revalidateIfStale: true });
+            scheduleOverviewChartRender(true);
         };
 
         const switchToOwnCardTab = () => {
             if (!currentUser.value) return;
+            if (!canViewOwnCard.value) {
+                showToast('您的名片頁權限目前已關閉', 'warning');
+                return;
+            }
             if (checkUnfinishedUploads()) {
                 showToast('尚有圖片正在上傳雲端中，請稍候完成後再切換頁籤', 'warning');
                 return;
@@ -3009,20 +3767,17 @@
             }
             setTargetMemberState(currentUser.value);
             activeTab.value = 'profile';
-            profile.value = defaultProfileState();
-            buttons.value = [];
-            slides.value = [];
             loadDashboardData(currentUser.value.memberId);
         };
 
         const switchToMemberTab = (member) => {
-            if (!isBoss.value || !member || !member.memberId) return;
+            if (!canSwitchAllCards.value || !member || !member.memberId) return;
             if (member.memberId === currentUser.value.memberId) {
                 switchToOwnCardTab();
                 return;
             }
             if (member.tabStatus === '已封存') {
-                showToast('已封存的業務無法開啟編輯頁籤，請先還原啟用', 'warning');
+                showToast('已封存的成員無法開啟頁籤，請先還原啟用', 'warning');
                 return;
             }
             if (checkUnfinishedUploads()) {
@@ -3040,9 +3795,6 @@
             }
             setTargetMemberState(member);
             activeTab.value = 'profile';
-            profile.value = defaultProfileState();
-            buttons.value = [];
-            slides.value = [];
             loadDashboardData(member.memberId);
         };
 
@@ -3081,6 +3833,9 @@
         });
 
         const selectedDetailMemberName = computed(() => {
+            if (isOverviewSelfOnly.value) {
+                return currentUser.value ? (currentUser.value.tabName || currentUser.value.name || '本人') : '本人';
+            }
             if (selectedDetailMemberId.value === 'all') return '全體（依目前狀態篩選）';
             const all = (overviewData.value && Array.isArray(overviewData.value.members)) ? overviewData.value.members : [];
             const hit = all.find(m => m.memberId === selectedDetailMemberId.value);
@@ -3194,7 +3949,7 @@
                 overviewChartInstance.data.datasets[0].data = sArr;
                 overviewChartInstance.data.datasets[1].data = cArr;
                 overviewChartInstance.data.datasets[2].data = bArr;
-                overviewChartInstance.update();
+                overviewChartInstance.update('none');
                 return;
             }
 
@@ -3245,6 +4000,7 @@
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    animation: false,
                     interaction: {
                         mode: 'index',
                         intersect: false
@@ -3280,32 +4036,74 @@
             });
         };
 
+        const scheduleOverviewChartRender = (withResize = false) => {
+            if (!isOverviewActive.value) return;
+            if (chartRafId !== null) cancelAnimationFrame(chartRafId);
+            chartRafId = requestAnimationFrame(() => {
+                chartRafId = null;
+                if (!isOverviewActive.value) return;
+                if (withResize && overviewChartInstance) {
+                    try { overviewChartInstance.resize(); } catch (e) {}
+                }
+                renderOrUpdateOverviewChart();
+            });
+        };
+
         watch(chartComputedData, () => {
-            if (isOverviewActive.value) {
-                nextTick(() => { renderOrUpdateOverviewChart(); });
-            }
+            if (isOverviewActive.value) scheduleOverviewChartRender(false);
         });
+
+        const applyOverviewDataToState = (normalizedData) => {
+            overviewData.value = normalizedData;
+            overviewBossIncludeInRank.value = normalizedData.bossIncludeInRank !== false;
+            if (normalizedData.overviewScope !== 'self' && (isEnterpriseManager.value || canSwitchAllCards.value)) {
+                enterpriseMembers.value = normalizedData.members;
+            }
+            if (normalizedData.overviewScope === 'self') {
+                selectedDetailMemberId.value = currentUser.value.memberId;
+            } else if (selectedDetailMemberId.value !== 'all' && !normalizedData.members.some(m => m.memberId === selectedDetailMemberId.value)) {
+                selectedDetailMemberId.value = 'all';
+            }
+            scheduleOverviewChartRender(false);
+        };
 
         const loadEnterpriseOverview = async (opts = {}) => {
             if (!isOverviewCapable.value || !currentUser.value) return;
             const forceRefresh = Boolean(opts.forceRefresh);
+            const revalidateIfStale = Boolean(opts.revalidateIfStale);
             const mode = overviewTimeMode.value;
             const yr = overviewYear.value;
             const mo = overviewMonth.value;
             const cacheKey = getOverviewCacheKey(mode, yr, mo);
 
-            if (!forceRefresh && overviewCacheByPeriod.value[cacheKey]) {
-                overviewData.value = overviewCacheByPeriod.value[cacheKey];
-                overviewBossIncludeInRank.value = overviewData.value.bossIncludeInRank !== false;
-                if (isBoss.value && Array.isArray(overviewData.value.members)) {
-                    enterpriseMembers.value = overviewData.value.members;
+            let memData = overviewCacheByPeriod.value[cacheKey] || null;
+            let fetchedTs = overviewFetchedAtMap[cacheKey] || 0;
+            let prevSig = overviewSignatureMap[cacheKey] || '';
+
+            if (!forceRefresh && !memData) {
+                const diskEntry = readOverviewSnapshot(cacheKey);
+                if (diskEntry && diskEntry.data) {
+                    const normMembers = Array.isArray(diskEntry.data.members) ? diskEntry.data.members.map(normalizeMemberRecord) : [];
+                    memData = { ...diskEntry.data, members: normMembers };
+                    overviewCacheByPeriod.value[cacheKey] = memData;
+                    fetchedTs = diskEntry.ts || 0;
+                    prevSig = diskEntry.sig || buildOverviewSignature(memData);
+                    overviewFetchedAtMap[cacheKey] = fetchedTs;
+                    overviewSignatureMap[cacheKey] = prevSig;
                 }
-                nextTick(() => { renderOrUpdateOverviewChart(); });
-                return;
+            }
+
+            const hasCached = Boolean(!forceRefresh && memData);
+            if (hasCached) {
+                applyOverviewDataToState(memData);
+                isLoadingOverview.value = false;
+                const isFresh = (Date.now() - fetchedTs) < SWR_STALE_MS;
+                if (!revalidateIfStale || isFresh) return;
             }
 
             const reqSeq = ++overviewRequestSeq.value;
-            isLoadingOverview.value = true;
+            const silentBackground = hasCached;
+            if (!silentBackground) isLoadingOverview.value = true;
             try {
                 const res = await apiCall({
                     action: 'getEnterpriseOverview',
@@ -3318,25 +4116,26 @@
                 if (reqSeq !== overviewRequestSeq.value) return;
 
                 if (res && res.status === 'success' && res.data) {
-                    overviewCacheByPeriod.value[cacheKey] = res.data;
-                    overviewData.value = res.data;
-                    overviewBossIncludeInRank.value = res.data.bossIncludeInRank !== false;
-                    if (isBoss.value && Array.isArray(res.data.members)) {
-                        enterpriseMembers.value = res.data.members;
+                    const normalizedMembers = Array.isArray(res.data.members) ? res.data.members.map(normalizeMemberRecord) : [];
+                    const normalizedData = { ...res.data, members: normalizedMembers };
+                    const nextSig = buildOverviewSignature(normalizedData);
+                    overviewCacheByPeriod.value[cacheKey] = normalizedData;
+                    persistOverviewSnapshot(cacheKey, normalizedData);
+                    if (normalizedData.overviewScope !== 'self' && (isEnterpriseManager.value || canSwitchAllCards.value)) {
+                        persistMembersSnapshot(normalizedMembers, normalizedData);
                     }
-                    if (selectedDetailMemberId.value !== 'all' && !res.data.members.some(m => m.memberId === selectedDetailMemberId.value)) {
-                        selectedDetailMemberId.value = 'all';
+                    if (!silentBackground || nextSig !== prevSig) {
+                        applyOverviewDataToState(normalizedData);
                     }
-                    nextTick(() => { renderOrUpdateOverviewChart(); });
-                } else if (res && res.status === 'error') {
+                } else if (res && res.status === 'error' && !silentBackground) {
                     showToast(res.message || '載入總覽失敗', 'error');
                 }
             } catch (e) {
-                if (reqSeq === overviewRequestSeq.value && e.message !== '帳號已失效') {
+                if (reqSeq === overviewRequestSeq.value && !silentBackground && e.message !== '帳號已失效') {
                     showToast('載入企業總覽異常', 'error');
                 }
             } finally {
-                if (reqSeq === overviewRequestSeq.value) {
+                if (reqSeq === overviewRequestSeq.value && !silentBackground) {
                     isLoadingOverview.value = false;
                 }
             }
@@ -3369,7 +4168,7 @@
         };
 
         const toggleBossIncludeInRank = async (checked) => {
-            if (!isBoss.value || !currentUser.value) return;
+            if (!isEnterpriseManager.value || !currentUser.value) return;
             const prev = overviewBossIncludeInRank.value;
             overviewBossIncludeInRank.value = Boolean(checked);
             isUpdatingBossRank.value = true;
@@ -3387,6 +4186,8 @@
                     Object.keys(overviewCacheByPeriod.value).forEach(k => {
                         overviewCacheByPeriod.value[k].bossIncludeInRank = updated;
                     });
+                    persistAllOverviewCaches();
+                    persistMembersSnapshot(enterpriseMembers.value, { bossIncludeInRank: updated });
                     showToast(updated ? '已將老闆本人列入排行榜' : '已將老闆本人自排行榜排除');
                 } else {
                     overviewBossIncludeInRank.value = prev;
@@ -3409,12 +4210,12 @@
 
         
         const openAddMemberModal = () => {
-            if (!isBoss.value) return;
+            if (!isEnterpriseManager.value) return;
             if (activeMemberCount.value >= 20) {
                 showToast('目前在線業務已達 20 位上限，請先封存其他帳號後再新增。', 'warning');
                 return;
             }
-            addMemberForm.value = { tabName: '', name: '', email: '', password: '', editPermission: '編輯', canViewOverview: '關閉' };
+            addMemberForm.value = { tabName: '', name: '', email: '', password: '', editPermission: '個人編輯權', canViewOverview: '關閉' };
             showAddMemberPwd.value = false;
             showAddMemberModal.value = true;
         };
@@ -3424,7 +4225,7 @@
             addMemberForm.value.password = '';
         };
         const submitCreateMember = async () => {
-            if (!isBoss.value || isMutatingEnterprise.value) return;
+            if (!isEnterpriseManager.value || isMutatingEnterprise.value) return;
             const form = addMemberForm.value;
             if (!form.name.trim()) { showToast('請填寫業務姓名', 'error'); return; }
             if (!form.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
@@ -3444,15 +4245,15 @@
                     name: form.name.trim(),
                     email: form.email.trim(),
                     password: form.password,
-                    editPermission: form.editPermission,
-                    canViewOverview: form.canViewOverview
+                    editPermission: normalizeCardPerm(form.editPermission),
+                    canViewOverview: normalizeOverviewPerm(form.canViewOverview)
                 });
                 if (res && res.status === 'success') {
                     closeAddMemberModal();
-                    invalidateOverviewCache();
+                    if (res.data) {
+                        prependEnterpriseMemberToCaches(normalizeMemberRecord(res.data), res.activeMemberCount);
+                    }
                     showToast('已建立業務帳號（未寄信），請自行提供帳密給業務');
-                    await loadEnterpriseMembers();
-                    if (isOverviewActive.value) await loadEnterpriseOverview({ forceRefresh: true });
                 } else {
                     showToast((res && res.message) || '新增業務失敗', 'error');
                 }
@@ -3462,13 +4263,13 @@
         };
 
         const openEditMemberModal = (member) => {
-            if (!isBoss.value || !member || member.role === 'boss') return;
+            if (!isEnterpriseManager.value || !member || member.role === 'boss') return;
             editMemberForm.value = {
                 targetMemberId: member.memberId,
                 tabName: member.tabName || '',
                 name: member.name || '',
-                editPermission: member.editPermission === '檢視' ? '檢視' : '編輯',
-                canViewOverview: member.canViewOverview === '開啟' ? '開啟' : '關閉'
+                editPermission: normalizeCardPerm(member.editPermission),
+                canViewOverview: normalizeOverviewPerm(member.canViewOverview)
             };
             showEditMemberModal.value = true;
         };
@@ -3476,9 +4277,15 @@
             showEditMemberModal.value = false;
         };
         const submitUpdateMember = async () => {
-            if (!isBoss.value || isMutatingEnterprise.value) return;
+            if (!isEnterpriseManager.value || isMutatingEnterprise.value) return;
             const form = editMemberForm.value;
             if (!form.name.trim()) { showToast('業務姓名不可為空', 'error'); return; }
+            const nextCardPerm = normalizeCardPerm(form.editPermission);
+            const nextOverviewPerm = normalizeOverviewPerm(form.canViewOverview);
+            if (!isBoss.value && form.targetMemberId === currentUser.value.memberId && nextOverviewPerm !== '全員編輯權') {
+                showToast('為避免鎖定管理權限，無法自行降級或關閉本帳號總覽權限', 'warning');
+                return;
+            }
             isMutatingEnterprise.value = true;
             try {
                 const res = await apiCall({
@@ -3487,17 +4294,32 @@
                     targetMemberId: form.targetMemberId,
                     tabName: form.tabName.trim(),
                     name: form.name.trim(),
-                    editPermission: form.editPermission,
-                    canViewOverview: form.canViewOverview
+                    editPermission: nextCardPerm,
+                    canViewOverview: nextOverviewPerm
                 });
                 if (res && res.status === 'success') {
+                    const updatedObj = res.data
+                        ? normalizeMemberRecord(res.data)
+                        : {
+                            name: form.name.trim(),
+                            tabName: form.tabName.trim(),
+                            displayLabel: form.tabName.trim() || form.name.trim(),
+                            editPermission: nextCardPerm,
+                            canViewOverview: nextOverviewPerm
+                        };
+                    patchEnterpriseMemberInCaches(form.targetMemberId, updatedObj);
                     if (activeTargetMemberId.value === form.targetMemberId && res.data) {
-                        setTargetMemberState({ ...activeTargetProfileInfo.value, ...res.data });
+                        setTargetMemberState({ ...activeTargetProfileInfo.value, ...updatedObj });
+                    }
+                    if (currentUser.value && form.targetMemberId === currentUser.value.memberId) {
+                        currentUser.value.name = updatedObj.name || currentUser.value.name;
+                        currentUser.value.tabName = updatedObj.tabName || '';
+                        currentUser.value.editPermission = normalizeCardPerm(updatedObj.editPermission);
+                        currentUser.value.canViewOverview = normalizeOverviewPerm(updatedObj.canViewOverview);
+                        safeStorage.set('ruby_user', JSON.stringify(sanitizeUserForStorage(currentUser.value)));
                     }
                     closeEditMemberModal();
-                    invalidateOverviewCache();
                     showToast('已更新業務設定');
-                    await loadEnterpriseOverview({ forceRefresh: true });
                 } else {
                     showToast((res && res.message) || '更新失敗', 'error');
                 }
@@ -3506,9 +4328,17 @@
             }
         };
 
-        const quickToggleEditPerm = async (member) => {
-            if (!isBoss.value || !member || member.role === 'boss' || isMutatingEnterprise.value) return;
-            const nextPerm = member.editPermission === '檢視' ? '編輯' : '檢視';
+        const updateMemberOverviewPerm = async (member, rawNextVal) => {
+            if (!isEnterpriseManager.value || !member || member.role === 'boss' || isMutatingEnterprise.value) return;
+            const prevVal = normalizeOverviewPerm(member.canViewOverview);
+            const nextVal = normalizeOverviewPerm(rawNextVal);
+            if (nextVal === prevVal) return;
+            if (!isBoss.value && member.memberId === currentUser.value.memberId && nextVal !== '全員編輯權') {
+                showToast('為避免鎖定管理權限，無法自行降級或關閉本帳號總覽權限', 'warning');
+                return;
+            }
+            
+            patchEnterpriseMemberInCaches(member.memberId, { canViewOverview: nextVal });
             isMutatingEnterprise.value = true;
             try {
                 const res = await apiCall({
@@ -3517,24 +4347,28 @@
                     targetMemberId: member.memberId,
                     tabName: member.tabName || '',
                     name: member.name || '',
-                    editPermission: nextPerm,
-                    canViewOverview: member.canViewOverview || '關閉'
+                    editPermission: normalizeCardPerm(member.editPermission),
+                    canViewOverview: nextVal
                 });
                 if (res && res.status === 'success') {
-                    invalidateOverviewCache();
-                    showToast('已將「' + member.displayLabel + '」設為「' + nextPerm + '」模式');
-                    await loadEnterpriseOverview({ forceRefresh: true });
+                    showToast('已將「' + member.displayLabel + '」總覽權限設為「' + nextVal + '」');
                 } else {
-                    showToast((res && res.message) || '權限切換失敗', 'error');
+                    patchEnterpriseMemberInCaches(member.memberId, { canViewOverview: prevVal });
+                    showToast((res && res.message) || '總覽權限更新失敗', 'error');
                 }
+            } catch (e) {
+                patchEnterpriseMemberInCaches(member.memberId, { canViewOverview: prevVal });
             } finally {
                 isMutatingEnterprise.value = false;
             }
         };
 
-        const quickToggleOverviewPerm = async (member) => {
-            if (!isBoss.value || !member || member.role === 'boss' || isMutatingEnterprise.value) return;
-            const nextVal = member.canViewOverview === '開啟' ? '關閉' : '開啟';
+        const updateMemberCardPerm = async (member, rawNextVal) => {
+            if (!isEnterpriseManager.value || !member || member.role === 'boss' || isMutatingEnterprise.value) return;
+            const prevVal = normalizeCardPerm(member.editPermission);
+            const nextVal = normalizeCardPerm(rawNextVal);
+            if (nextVal === prevVal) return;
+            patchEnterpriseMemberInCaches(member.memberId, { editPermission: nextVal });
             isMutatingEnterprise.value = true;
             try {
                 const res = await apiCall({
@@ -3543,15 +4377,72 @@
                     targetMemberId: member.memberId,
                     tabName: member.tabName || '',
                     name: member.name || '',
-                    editPermission: member.editPermission || '編輯',
-                    canViewOverview: nextVal
+                    editPermission: nextVal,
+                    canViewOverview: normalizeOverviewPerm(member.canViewOverview)
                 });
                 if (res && res.status === 'success') {
-                    invalidateOverviewCache();
-                    showToast('已將「' + member.displayLabel + '」總覽權限設為「' + nextVal + '」');
-                    await loadEnterpriseOverview({ forceRefresh: true });
+                    if (currentUser.value && member.memberId === currentUser.value.memberId) {
+                        currentUser.value.editPermission = nextVal;
+                        safeStorage.set('ruby_user', JSON.stringify(sanitizeUserForStorage(currentUser.value)));
+                    }
+                    showToast('已將「' + member.displayLabel + '」名片權限設為「' + nextVal + '」');
                 } else {
-                    showToast((res && res.message) || '總覽權限切換失敗', 'error');
+                    patchEnterpriseMemberInCaches(member.memberId, { editPermission: prevVal });
+                    showToast((res && res.message) || '名片權限更新失敗', 'error');
+                }
+            } catch (e) {
+                patchEnterpriseMemberInCaches(member.memberId, { editPermission: prevVal });
+            } finally {
+                isMutatingEnterprise.value = false;
+            }
+        };
+
+        const openSyncPermModal = (member) => {
+            if (!isEnterpriseManager.value || !member || member.role === 'boss' || member.tabStatus === '已封存') return;
+            syncPermTarget.value = {
+                memberId: member.memberId,
+                displayLabel: member.displayLabel || member.tabName || member.name || '',
+                canViewOverview: normalizeOverviewPerm(member.canViewOverview),
+                editPermission: normalizeCardPerm(member.editPermission)
+            };
+            showSyncPermModal.value = true;
+        };
+
+        const closeSyncPermModal = () => {
+            showSyncPermModal.value = false;
+        };
+
+        const confirmSyncPermissions = async () => {
+            if (!isEnterpriseManager.value || isMutatingEnterprise.value) return;
+            const target = syncPermTarget.value;
+            if (!target.memberId) return;
+            const targetCardPerm = normalizeCardPerm(target.editPermission);
+            const targetOverviewPerm = normalizeOverviewPerm(target.canViewOverview);
+            isMutatingEnterprise.value = true;
+            try {
+                const res = await apiCall({
+                    action: 'syncEnterprisePermissions',
+                    actorMemberId: currentUser.value.memberId,
+                    sourceMemberId: target.memberId,
+                    editPermission: targetCardPerm,
+                    canViewOverview: targetOverviewPerm,
+                    includeArchived: false
+                });
+                if (res && res.status === 'success') {
+                    const selfId = currentUser.value ? currentUser.value.memberId : '';
+                    const protectSelf = !isBoss.value && targetOverviewPerm !== '全員編輯權';
+                    enterpriseMembers.value.forEach(m => {
+                        if (m.role !== 'member' || m.tabStatus === '已封存') return;
+                        if (protectSelf && m.memberId === selfId) return;
+                        patchEnterpriseMemberInCaches(m.memberId, {
+                            editPermission: targetCardPerm,
+                            canViewOverview: targetOverviewPerm
+                        });
+                    });
+                    closeSyncPermModal();
+                    showToast(res.message || '已同步其他在線業務權限');
+                } else {
+                    showToast((res && res.message) || '同步權限失敗', 'error');
                 }
             } finally {
                 isMutatingEnterprise.value = false;
@@ -3559,7 +4450,7 @@
         };
 
         const openResetPwdModal = (member) => {
-            if (!isBoss.value || !member || member.role === 'boss') return;
+            if (!isEnterpriseManager.value || !member || member.role === 'boss') return;
             resetPwdForm.value = {
                 targetMemberId: member.memberId,
                 displayLabel: member.displayLabel || member.name,
@@ -3575,7 +4466,7 @@
             resetPwdForm.value.newPassword = '';
         };
         const submitResetPwd = async () => {
-            if (!isBoss.value || isMutatingEnterprise.value) return;
+            if (!isEnterpriseManager.value || isMutatingEnterprise.value) return;
             const pwd = resetPwdForm.value.newPassword;
             if (!pwd || pwd.length < 6) {
                 showToast('新密碼長度至少需 6 碼', 'error');
@@ -3601,8 +4492,17 @@
         };
 
         const toggleMemberArchive = async (member) => {
-            if (!isBoss.value || !member || member.role === 'boss' || isMutatingEnterprise.value) return;
-            const shouldArchive = member.tabStatus !== '已封存';
+            if (!isEnterpriseManager.value || !member || member.role === 'boss' || isMutatingEnterprise.value) return;
+            if (!isBoss.value && member.memberId === currentUser.value.memberId) {
+                showToast('為避免鎖定管理權限，無法封存目前登入中的本帳號', 'warning');
+                return;
+            }
+            const prevTabStatus = member.tabStatus || '使用中';
+            const prevStatus = member.status || '有效';
+            const shouldArchive = prevTabStatus !== '已封存';
+            const nextTabStatus = shouldArchive ? '已封存' : '使用中';
+            const nextStatus = shouldArchive ? '失效' : '有效';
+            patchEnterpriseMemberInCaches(member.memberId, { tabStatus: nextTabStatus, status: nextStatus });
             isMutatingEnterprise.value = true;
             try {
                 const res = await apiCall({
@@ -3612,23 +4512,28 @@
                     archived: shouldArchive
                 });
                 if (res && res.status === 'success') {
-                    invalidateOverviewCache();
                     if (shouldArchive && activeTargetMemberId.value === member.memberId) {
                         setTargetMemberState(currentUser.value);
                         isOverviewActive.value = true;
                     }
                     showToast(shouldArchive ? ('已隱藏封存「' + member.displayLabel + '」') : ('已還原啟用「' + member.displayLabel + '」'));
-                    await loadEnterpriseOverview({ forceRefresh: true });
                 } else {
+                    patchEnterpriseMemberInCaches(member.memberId, { tabStatus: prevTabStatus, status: prevStatus });
                     showToast((res && res.message) || '操作失敗', 'error');
                 }
+            } catch (e) {
+                patchEnterpriseMemberInCaches(member.memberId, { tabStatus: prevTabStatus, status: prevStatus });
             } finally {
                 isMutatingEnterprise.value = false;
             }
         };
 
         const openDeleteMemberModal = (member) => {
-            if (!isBoss.value || !member || member.role === 'boss') return;
+            if (!isEnterpriseManager.value || !member || member.role === 'boss') return;
+            if (!isBoss.value && member.memberId === currentUser.value.memberId) {
+                showToast('為避免鎖定管理權限，無法刪除目前登入中的本帳號', 'warning');
+                return;
+            }
             deleteMemberTarget.value = {
                 memberId: member.memberId,
                 displayLabel: member.displayLabel || member.name,
@@ -3642,8 +4547,12 @@
             deleteConfirmChecked.value = false;
         };
         const confirmDeleteMember = async () => {
-            if (!isBoss.value || !deleteConfirmChecked.value || isMutatingEnterprise.value) return;
+            if (!isEnterpriseManager.value || !deleteConfirmChecked.value || isMutatingEnterprise.value) return;
             const targetId = deleteMemberTarget.value.memberId;
+            if (!isBoss.value && targetId === currentUser.value.memberId) {
+                showToast('為避免鎖定管理權限，無法刪除目前登入中的本帳號', 'warning');
+                return;
+            }
             const targetLabel = deleteMemberTarget.value.displayLabel;
             isMutatingEnterprise.value = true;
             try {
@@ -3655,7 +4564,8 @@
                 if (res && res.status === 'success') {
                     closeDeleteMemberModal();
                     delete imageCacheByMember.value[targetId];
-                    invalidateOverviewCache();
+                    invalidateCardCache(targetId);
+                    removeEnterpriseMemberFromCaches(targetId);
                     if (selectedDetailMemberId.value === targetId) selectedDetailMemberId.value = 'all';
                     if (activeTargetMemberId.value === targetId) {
                         setTargetMemberState(currentUser.value);
@@ -3666,8 +4576,6 @@
                     } else {
                         showToast('已徹底刪除業務「' + targetLabel + '」');
                     }
-                    await loadEnterpriseMembers();
-                    await loadEnterpriseOverview({ forceRefresh: true });
                 } else {
                     showToast((res && res.message) || '徹底刪除失敗', 'error');
                 }
@@ -3688,6 +4596,7 @@
             if (e.key === 'Escape') {
                 if (lightboxImage.value.show) closeLightbox();
                 else if (showDeleteMemberModal.value) closeDeleteMemberModal();
+                else if (showSyncPermModal.value) closeSyncPermModal();
                 else if (showResetPwdModal.value) closeResetPwdModal();
                 else if (showEditMemberModal.value) closeEditMemberModal();
                 else if (showAddMemberModal.value) closeAddMemberModal();
@@ -3702,24 +4611,50 @@
             currentView.value = 'dashboard';
             enterpriseMembers.value = [];
             overviewData.value = null;
-            invalidateOverviewCache();
+            overviewCacheByPeriod.value = {};
+            overviewSignatureMap = {};
+            overviewFetchedAtMap = {};
+            cardBundleCache = {};
+            cardBundleSignature = {};
             imageCacheByMember.value = {};
             selectedDetailMemberId.value = 'all';
             showActive.value = true;
             showArchived.value = false;
             overviewBossIncludeInRank.value = safeUser.bossIncludeInRank !== false;
 
-            if (safeUser.role === 'boss') {
+            const ovPerm = safeUser.role === 'boss' ? '全員編輯權' : (safeUser.role === 'member' ? normalizeOverviewPerm(safeUser.canViewOverview) : '關閉');
+            const cardPerm = safeUser.role === 'boss' ? '全員編輯權' : (safeUser.role === 'member' ? normalizeCardPerm(safeUser.editPermission) : '個人編輯權');
+            const hasOverview = safeUser.role === 'boss' || ovPerm !== '關閉';
+            const hasCard = safeUser.role !== 'member' || cardPerm !== '關閉';
+            const isSelfOnlyOv = safeUser.role === 'member' && ovPerm === '個人檢視權';
+            const needsMemberList = safeUser.role === 'boss' || ovPerm === '全員編輯權' || cardPerm === '全員檢視權' || cardPerm === '全員編輯權';
+
+            if (isSelfOnlyOv) {
+                selectedDetailMemberId.value = safeUser.memberId;
+            }
+            if (needsMemberList) {
+                const cachedMembers = readMembersSnapshot();
+                if (cachedMembers && cachedMembers.members.length > 0) {
+                    enterpriseMembers.value = cachedMembers.members.map(normalizeMemberRecord);
+                    if (typeof cachedMembers.bossIncludeInRank === 'boolean') {
+                        overviewBossIncludeInRank.value = cachedMembers.bossIncludeInRank;
+                    }
+                }
+            }
+            if (hasOverview) {
                 isOverviewActive.value = true;
-                loadEnterpriseMembers();
-                loadEnterpriseOverview({ forceRefresh: false });
-            } else if (safeUser.role === 'member' && safeUser.canViewOverview === '開啟') {
-                isOverviewActive.value = true;
-                loadEnterpriseOverview({ forceRefresh: false });
-            } else {
+                
+                if (isSelfOnlyOv && needsMemberList) {
+                    loadEnterpriseMembers();
+                }
+                loadEnterpriseOverview({ forceRefresh: false, revalidateIfStale: true });
+            } else if (hasCard) {
                 isOverviewActive.value = false;
                 activeTab.value = 'profile';
+                if (needsMemberList) loadEnterpriseMembers();
                 loadDashboardData(safeUser.memberId);
+            } else {
+                isOverviewActive.value = false;
             }
         };
 
@@ -3819,15 +4754,17 @@
             activeTab.value = 'profile';
             enterpriseMembers.value = [];
             overviewData.value = null;
-            invalidateOverviewCache();
+            clearAllUserSnapshots();
             imageCacheByMember.value = {};
             profile.value = defaultProfileState();
             buttons.value = [];
             slides.value = [];
+            selectedDetailMemberId.value = 'all';
             closeAddMemberModal();
             closeEditMemberModal();
             closeResetPwdModal();
             closeDeleteMemberModal();
+            closeSyncPermModal();
             closeLightbox();
             showToast('已安全登出');
         };
@@ -3931,6 +4868,9 @@
                     if (reqSwitchId === activeSwitchRequestId.value && res.profile) {
                         profile.value.avatarUrl = res.profile.avatarUrl || profile.value.avatarUrl;
                         profile.value.bgImageUrl = res.profile.bgImageUrl || profile.value.bgImageUrl;
+                        persistCardSnapshot(targetId, buildRawSnapshotFromCurrentState());
+                    } else {
+                        invalidateCardCache(targetId);
                     }
                     invalidateOverviewCache();
                     showToast('個人頁資料已同步更新');
@@ -3964,6 +4904,11 @@
                 }));
                 const res = await apiCall({ action: 'saveSlides', actorMemberId: actorId, targetMemberId: targetId, memberId: targetId, slides: payloadSlides });
                 if (res && res.status === 'success') {
+                    if (getActiveMemberId() === targetId) {
+                        persistCardSnapshot(targetId, buildRawSnapshotFromCurrentState());
+                    } else {
+                        invalidateCardCache(targetId);
+                    }
                     invalidateOverviewCache();
                     showToast('輪播變更已發佈');
                 } else {
@@ -4035,6 +4980,11 @@
             try {
                 const res = await apiCall({ action: 'deleteItem', actorMemberId: actorId, targetMemberId: targetId, memberId: targetId, itemId: id, type: type });
                 if (res && res.status === 'success') {
+                    if (getActiveMemberId() === targetId) {
+                        persistCardSnapshot(targetId, buildRawSnapshotFromCurrentState());
+                    } else {
+                        invalidateCardCache(targetId);
+                    }
                     invalidateOverviewCache();
                     showToast('已徹底刪除');
                 } else {
@@ -4645,7 +5595,9 @@
           isProfileLinkCopied, shareProfilePage, isPublishingWeb, publishToWeb, GAS_API_URL,
           handleTouchStart, handleTouchEnd, nextImg, prevImg, checkUnfinishedUploads,
           minimalTagList, minimalServiceRows, minimalEditableServices, addMinimalService, removeMinimalService, updateMinimalService, buildServiceUrl, downloadPreviewVCard, shareMinimalPreview, buildLineAddUrl,
-          activeTargetMemberId, activeTargetProfileInfo, getActiveMemberId, isOverviewActive, isBoss, isOverviewCapable, showEnterpriseTabBar,
+          activeTargetMemberId, activeTargetProfileInfo, getActiveMemberId, isOverviewActive, isBoss, isOverviewSelfOnly, isEnterpriseManager, isOverviewCapable,
+          canViewOwnCard, canSwitchAllCards, canEditAllCards, isAllPermissionsClosed, showEnterpriseTabBar,
+          getOverviewPermSelectClass, getCardPermSelectClass, getOverviewPermBadgeClass, getCardPermBadgeClass,
           enterpriseMembers, activeEnterpriseTabs, activeMemberCount, overviewActiveCountDisplay, isEditingOtherMember, isReadOnlyMember,
           switchToOverviewTab, switchToOwnCardTab, switchToMemberTab,
           overviewData, isLoadingOverview, isUpdatingBossRank, isMutatingEnterprise, overviewTimeMode, overviewYear, overviewMonth,
@@ -4653,7 +5605,9 @@
           overviewAvailableYears, overviewSelectableMembers, selectedDetailMemberName, overviewKpi, leaderboardMembers, filteredButtonDetails,
           calcShareRate, loadEnterpriseOverview, setOverviewTimeMode, toggleStatusFilter, toggleBossIncludeInRank, focusMemberDetail,
           showAddMemberModal, showAddMemberPwd, addMemberForm, openAddMemberModal, closeAddMemberModal, submitCreateMember,
-          showEditMemberModal, editMemberForm, openEditMemberModal, closeEditMemberModal, submitUpdateMember, quickToggleEditPerm, quickToggleOverviewPerm,
+          showEditMemberModal, editMemberForm, openEditMemberModal, closeEditMemberModal, submitUpdateMember,
+          updateMemberOverviewPerm, updateMemberCardPerm,
+          showSyncPermModal, syncPermTarget, syncTargetPreviewCount, openSyncPermModal, closeSyncPermModal, confirmSyncPermissions,
           showResetPwdModal, showResetPwd, resetPwdForm, openResetPwdModal, closeResetPwdModal, submitResetPwd,
           showDeleteMemberModal, deleteMemberTarget, deleteConfirmChecked, openDeleteMemberModal, closeDeleteMemberModal, confirmDeleteMember, toggleMemberArchive,
           lightboxImage, openLightbox, closeLightbox
