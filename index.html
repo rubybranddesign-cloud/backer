@@ -661,6 +661,10 @@
                 <label class="apple-field-label" for="reg-referrer">推薦</label>
                 <input id="reg-referrer" v-model="regForm.referrer" type="text" placeholder="請輸入介紹人名稱，未填可略過" class="apple-input">
             </div>
+            <div class="w-full min-w-0">
+                <label class="apple-field-label" for="reg-max-members">上限</label>
+                <input id="reg-max-members" v-model="regForm.maxMembers" type="number" min="0" step="1" inputmode="numeric" required placeholder="請輸入最大可增設在線業務帳號數量" class="apple-input">
+            </div>
             <div class="flex justify-center pt-1">
                 <button type="submit" :disabled="isLoading" title="確認送出申請" aria-label="確認送出申請" class="apple-icon-btn apple-icon-btn-primary !w-12 !h-12 shadow-sm">
                     <svg v-if="isLoading" class="apple-svg w-5 h-5 animate-spin" viewBox="0 0 24 24" stroke="currentColor"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>
@@ -730,13 +734,13 @@
           </template>
 
           <div v-if="isEnterpriseManager" class="flex items-center gap-2 ml-auto shrink-0 pl-2">
-            <span class="text-[11px] font-semibold text-[#86868B] tabular-nums whitespace-nowrap">{{ activeMemberCount }}/20</span>
+            <span class="text-[11px] font-semibold text-[#86868B] tabular-nums whitespace-nowrap">{{ activeMemberCount }}/{{ maxMembersLabel }}</span>
             <button type="button" @click="openAddMemberModal"
-                    :aria-disabled="activeMemberCount &gt;= 20 ? 'true' : 'false'"
-                    :title="activeMemberCount &gt;= 20 ? '已達 20 位在線上限' : '新增業務 (' &#43; activeMemberCount &#43; '/20)'"
-                    :aria-label="activeMemberCount &gt;= 20 ? '已達 20 位在線上限' : '新增業務'"
+                    :aria-disabled="isAtMemberLimit ? 'true' : 'false'"
+                    :title="isAtMemberLimit ? memberLimitWarningText : '新增業務 (' &#43; activeMemberCount &#43; '/' &#43; maxMembersLabel &#43; ')'"
+                    :aria-label="isAtMemberLimit ? memberLimitWarningText : '新增業務'"
                     class="apple-icon-btn"
-                    :class="activeMemberCount &gt;= 20 ? 'opacity-40 cursor-not-allowed' : 'apple-icon-btn-rose'">
+                    :class="isAtMemberLimit ? 'opacity-40 cursor-not-allowed' : 'apple-icon-btn-rose'">
               <svg class="apple-svg w-4 h-4" viewBox="0 0 24 24" stroke="currentColor"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
             </button>
           </div>
@@ -784,7 +788,8 @@
               </div>
               <p class="text-xs text-[#86868B] leading-relaxed">
                 <template v-if="isOverviewSelfOnly">僅顯示個人名片數據</template>
-                <template v-else>在線業務 <span class="font-semibold text-[#292526] tabular-nums">{{ overviewActiveCountDisplay }}</span> / 20 位</template>
+                <template v-else-if="enterpriseMaxMembers !== null">在線業務 <span class="font-semibold text-[#292526] tabular-nums">{{ overviewActiveCountDisplay }}</span> / <span class="font-semibold text-[#292526] tabular-nums">{{ enterpriseMaxMembers }}</span> 位（最大可增設 {{ enterpriseMaxMembers }} 位）</template>
+                <template v-else>在線業務 <span class="font-semibold text-[#292526] tabular-nums">{{ overviewActiveCountDisplay }}</span> 位（尚未設定上限）</template>
                 <span v-if="overviewData &amp;&amp; overviewData.generatedAt" class="ml-2">· 更新於 {{ overviewData.generatedAt }}</span>
               </p>
             </div>
@@ -926,13 +931,13 @@
                 <p class="text-xs text-[#86868B] mt-1 leading-relaxed">{{ isEnterpriseManager ? '預設依確認轉發成功數排序，右側可直接調整權限或點擊同步圖示套用其他在線業務。' : '預設依確認轉發成功數、點擊轉發數與一般點擊數排序。' }}</p>
               </div>
               <div v-if="isEnterpriseManager" class="flex items-center gap-2.5 self-start sm:self-auto shrink-0">
-                <span class="text-xs font-semibold text-[#86868B] tabular-nums whitespace-nowrap">{{ activeMemberCount }}/20</span>
+                <span class="text-xs font-semibold text-[#86868B] tabular-nums whitespace-nowrap">{{ activeMemberCount }}/{{ maxMembersLabel }}</span>
                 <button type="button" @click="openAddMemberModal"
-                        :aria-disabled="activeMemberCount &gt;= 20 ? 'true' : 'false'"
-                        :title="activeMemberCount &gt;= 20 ? '已達 20 位在線上限' : '新增業務 (' &#43; activeMemberCount &#43; '/20)'"
-                        :aria-label="activeMemberCount &gt;= 20 ? '已達 20 位在線上限' : '新增業務'"
+                        :aria-disabled="isAtMemberLimit ? 'true' : 'false'"
+                        :title="isAtMemberLimit ? memberLimitWarningText : '新增業務 (' &#43; activeMemberCount &#43; '/' &#43; maxMembersLabel &#43; ')'"
+                        :aria-label="isAtMemberLimit ? memberLimitWarningText : '新增業務'"
                         class="apple-icon-btn"
-                        :class="activeMemberCount &gt;= 20 ? 'opacity-40 cursor-not-allowed' : 'apple-icon-btn-rose'">
+                        :class="isAtMemberLimit ? 'opacity-40 cursor-not-allowed' : 'apple-icon-btn-rose'">
                   <svg class="apple-svg w-[18px] h-[18px]" viewBox="0 0 24 24" stroke="currentColor"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 19a6 6 0 0 1 12 0"></path><path d="M19 8v6"></path><path d="M16 11h6"></path></svg>
                 </button>
               </div>
@@ -1036,6 +1041,14 @@
                     </td>
                     <td v-if="isEnterpriseManager" class="py-3.5 px-3">
                       <div v-if="m.role === 'boss'" class="flex items-center gap-1.5">
+                        <button type="button" @click="openDuplicateTabModal(m)" :disabled="isMutatingEnterprise"
+                                :aria-disabled="isAtMemberLimit ? 'true' : 'false'"
+                                :title="isAtMemberLimit ? memberLimitWarningText : '複製此頁籤 (' &#43; activeMemberCount &#43; '/' &#43; maxMembersLabel &#43; ')'"
+                                :aria-label="isAtMemberLimit ? memberLimitWarningText : '複製此頁籤'"
+                                class="apple-icon-btn"
+                                :class="isAtMemberLimit ? 'opacity-40 cursor-not-allowed' : '!bg-[#FDF6F5] !text-[#9E6865] hover:!bg-[#C18683] hover:!text-white'">
+                          <svg class="apple-svg w-[18px] h-[18px]" viewBox="0 0 24 24" stroke="currentColor"><rect x="9" y="9" width="12" height="12" rx="2.5"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        </button>
                         <button v-if="m.memberId === currentUser.memberId ? canViewOwnCard : canSwitchAllCards"
                                 type="button" @click="m.memberId === currentUser.memberId ? switchToOwnCardTab() : switchToMemberTab(m)"
                                 :title="m.memberId === currentUser.memberId ? '編輯我的名片' : (canEditAllCards ? '代為編輯主帳號名片' : '檢視主帳號名片')"
@@ -1043,9 +1056,16 @@
                                 class="apple-icon-btn apple-icon-btn-rose">
                           <svg class="apple-svg w-[18px] h-[18px]" viewBox="0 0 24 24" stroke="currentColor"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"></path></svg>
                         </button>
-                        <span v-else class="text-[11px] font-medium text-[#86868B] whitespace-nowrap">無須操作</span>
                       </div>
                       <div v-else class="flex items-center gap-1.5 flex-nowrap">
+                        <button type="button" @click="openDuplicateTabModal(m)" :disabled="isMutatingEnterprise"
+                                :aria-disabled="isAtMemberLimit ? 'true' : 'false'"
+                                :title="isAtMemberLimit ? memberLimitWarningText : '複製此頁籤 (' &#43; activeMemberCount &#43; '/' &#43; maxMembersLabel &#43; ')'"
+                                :aria-label="isAtMemberLimit ? memberLimitWarningText : '複製此頁籤'"
+                                class="apple-icon-btn"
+                                :class="isAtMemberLimit ? 'opacity-40 cursor-not-allowed' : '!bg-[#FDF6F5] !text-[#9E6865] hover:!bg-[#C18683] hover:!text-white'">
+                          <svg class="apple-svg w-[18px] h-[18px]" viewBox="0 0 24 24" stroke="currentColor"><rect x="9" y="9" width="12" height="12" rx="2.5"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        </button>
                         <button v-if="m.tabStatus !== '已封存'" type="button" @click="openSyncPermModal(m)" :disabled="isMutatingEnterprise"
                                 title="同步其他業務" aria-label="同步其他業務"
                                 class="apple-icon-btn !bg-[#FDF6F5] !text-[#9E6865] hover:!bg-[#C18683] hover:!text-white">
@@ -1191,26 +1211,46 @@
               <svg class="apple-svg w-[18px] h-[18px] text-amber-600" viewBox="0 0 24 24" stroke="currentColor"><rect x="4" y="11" width="16" height="10" rx="3"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
               <span class="break-words">目前正在檢視成員：{{ activeTargetProfileInfo.tabName || activeTargetProfileInfo.name }}（{{ activeTargetProfileInfo.name }}），僅供檢視無法編輯</span>
             </div>
-            <button type="button" @click="switchToOwnCardTab" title="切回我的名片" aria-label="切回我的名片" class="apple-icon-btn !bg-white !text-amber-700 hover:!bg-amber-600 hover:!text-white">
-              <svg class="apple-svg w-[18px] h-[18px]" viewBox="0 0 24 24" stroke="currentColor"><path d="M9 14 4 9l5-5"></path><path d="M4 9h11a4 4 0 0 1 0 8h-1"></path></svg>
-            </button>
+            <div class="flex items-center gap-2 shrink-0">
+              <button v-if="isEnterpriseManager" type="button" @click="openDuplicateTabModal(activeTargetProfileInfo)" :disabled="isMutatingEnterprise" title="複製此頁籤" aria-label="複製此頁籤" class="apple-icon-btn !bg-white !text-amber-700 hover:!bg-amber-600 hover:!text-white">
+                <svg class="apple-svg w-[18px] h-[18px]" viewBox="0 0 24 24" stroke="currentColor"><rect x="9" y="9" width="12" height="12" rx="2.5"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              </button>
+              <button type="button" @click="switchToOwnCardTab" title="切回我的名片" aria-label="切回我的名片" class="apple-icon-btn !bg-white !text-amber-700 hover:!bg-amber-600 hover:!text-white">
+                <svg class="apple-svg w-[18px] h-[18px]" viewBox="0 0 24 24" stroke="currentColor"><path d="M9 14 4 9l5-5"></path><path d="M4 9h11a4 4 0 0 1 0 8h-1"></path></svg>
+              </button>
+            </div>
           </div>
-          <div v-else-if="isReadOnlyMember" class="w-full rounded-2xl bg-amber-50/90 px-4 py-3.5 text-amber-900 text-xs sm:text-sm font-semibold flex items-center gap-2.5 shadow-[0_1px_8px_rgba(217,119,6,0.08)] ring-1 ring-amber-200/80">
-            <svg class="apple-svg w-[18px] h-[18px] text-amber-600" viewBox="0 0 24 24" stroke="currentColor"><rect x="4" y="11" width="16" height="10" rx="3"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
-            <span class="break-words">目前為檢視模式，僅供瀏覽無法修改內容</span>
+          <div v-else-if="isReadOnlyMember" class="w-full rounded-2xl bg-amber-50/90 px-4 py-3.5 text-amber-900 text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 flex-wrap shadow-[0_1px_8px_rgba(217,119,6,0.08)] ring-1 ring-amber-200/80">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <svg class="apple-svg w-[18px] h-[18px] text-amber-600" viewBox="0 0 24 24" stroke="currentColor"><rect x="4" y="11" width="16" height="10" rx="3"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+              <span class="break-words">目前為檢視模式，僅供瀏覽無法修改內容</span>
+            </div>
+            <button v-if="isEnterpriseManager" type="button" @click="openDuplicateTabModal(activeTargetProfileInfo)" :disabled="isMutatingEnterprise" title="複製此頁籤" aria-label="複製此頁籤" class="apple-icon-btn !bg-white !text-amber-700 hover:!bg-amber-600 hover:!text-white shrink-0">
+              <svg class="apple-svg w-[18px] h-[18px]" viewBox="0 0 24 24" stroke="currentColor"><rect x="9" y="9" width="12" height="12" rx="2.5"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            </button>
           </div>
           <div v-else-if="isEditingOtherMember" class="w-full rounded-2xl bg-[#FDF6F5] px-4 py-3.5 text-[#292526] text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 flex-wrap shadow-[0_1px_8px_rgba(193,134,131,0.12)] ring-1 ring-[#C18683]/25">
             <div class="flex items-center gap-2.5 min-w-0">
               <svg class="apple-svg w-[18px] h-[18px] text-[#C18683]" viewBox="0 0 24 24" stroke="currentColor"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 19a6 6 0 0 1 12 0"></path><path d="M16 11h5"></path><path d="m18.5 8.5 2.5 2.5-2.5 2.5"></path></svg>
               <span class="break-words">目前正在代為編輯成員：{{ activeTargetProfileInfo.tabName || activeTargetProfileInfo.name }}（{{ activeTargetProfileInfo.name }}）</span>
             </div>
-            <button type="button" @click="switchToOwnCardTab" title="切回我的名片" aria-label="切回我的名片" class="apple-icon-btn !bg-white !text-[#9E6865] hover:!bg-[#C18683] hover:!text-white">
-              <svg class="apple-svg w-[18px] h-[18px]" viewBox="0 0 24 24" stroke="currentColor"><path d="M9 14 4 9l5-5"></path><path d="M4 9h11a4 4 0 0 1 0 8h-1"></path></svg>
-            </button>
+            <div class="flex items-center gap-2 shrink-0">
+              <button v-if="isEnterpriseManager" type="button" @click="openDuplicateTabModal(activeTargetProfileInfo)" :disabled="isMutatingEnterprise" title="複製此頁籤" aria-label="複製此頁籤" class="apple-icon-btn !bg-white !text-[#9E6865] hover:!bg-[#C18683] hover:!text-white">
+                <svg class="apple-svg w-[18px] h-[18px]" viewBox="0 0 24 24" stroke="currentColor"><rect x="9" y="9" width="12" height="12" rx="2.5"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              </button>
+              <button type="button" @click="switchToOwnCardTab" title="切回我的名片" aria-label="切回我的名片" class="apple-icon-btn !bg-white !text-[#9E6865] hover:!bg-[#C18683] hover:!text-white">
+                <svg class="apple-svg w-[18px] h-[18px]" viewBox="0 0 24 24" stroke="currentColor"><path d="M9 14 4 9l5-5"></path><path d="M4 9h11a4 4 0 0 1 0 8h-1"></path></svg>
+              </button>
+            </div>
           </div>
-          <div v-else-if="showEnterpriseTabBar" class="w-full rounded-2xl bg-white px-4 py-3 text-[#292526] text-xs font-semibold flex items-center gap-2.5 shadow-[0_2px_10px_rgba(41,37,38,0.04)] ring-1 ring-[rgba(41,37,38,0.05)]">
-            <svg class="apple-svg w-[18px] h-[18px] text-[#C18683]" viewBox="0 0 24 24" stroke="currentColor"><rect x="3" y="5" width="18" height="14" rx="3"></rect><circle cx="9" cy="11" r="2"></circle><path d="M14 10h4"></path><path d="M14 14h3"></path></svg>
-            <span>我的名片</span>
+          <div v-else-if="showEnterpriseTabBar" class="w-full rounded-2xl bg-white px-4 py-3 text-[#292526] text-xs font-semibold flex items-center justify-between gap-3 flex-wrap shadow-[0_2px_10px_rgba(41,37,38,0.04)] ring-1 ring-[rgba(41,37,38,0.05)]">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <svg class="apple-svg w-[18px] h-[18px] text-[#C18683]" viewBox="0 0 24 24" stroke="currentColor"><rect x="3" y="5" width="18" height="14" rx="3"></rect><circle cx="9" cy="11" r="2"></circle><path d="M14 10h4"></path><path d="M14 14h3"></path></svg>
+              <span>我的名片</span>
+            </div>
+            <button v-if="isEnterpriseManager" type="button" @click="openDuplicateTabModal(activeTargetProfileInfo)" :disabled="isMutatingEnterprise" title="複製此頁籤" aria-label="複製此頁籤" class="apple-icon-btn !bg-[#FDF6F5] !text-[#9E6865] hover:!bg-[#C18683] hover:!text-white shrink-0">
+              <svg class="apple-svg w-[18px] h-[18px]" viewBox="0 0 24 24" stroke="currentColor"><rect x="9" y="9" width="12" height="12" rx="2.5"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            </button>
           </div>
         </div>
 
@@ -2619,6 +2659,95 @@
     </transition>
 
     <transition name="fade">
+      <div v-if="showDupTabModal" @click.self="closeDuplicateTabModal" class="fixed inset-0 bg-[#292526]/50 backdrop-blur-md z-[138] flex items-center justify-center p-4">
+        <div class="bg-[#F5F5F7] w-full max-w-md rounded-[28px] shadow-[0_24px_64px_rgba(41,37,38,0.22)] ring-1 ring-white/70 max-h-[90vh] overflow-hidden flex flex-col">
+          <div class="px-6 py-4 bg-white/90 backdrop-blur-xl border-b border-[rgba(41,37,38,0.10)] flex justify-between items-center gap-3 shrink-0">
+            <h3 class="text-base font-bold tracking-tight text-[#292526] flex items-center gap-2.5 min-w-0">
+              <svg class="apple-svg w-5 h-5 text-[#C18683]" viewBox="0 0 24 24" stroke="currentColor"><rect x="9" y="9" width="12" height="12" rx="2.5"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              <span class="truncate">複製頁籤</span>
+            </h3>
+            <button type="button" @click="closeDuplicateTabModal" :disabled="isMutatingEnterprise" title="關閉視窗" aria-label="關閉視窗" class="apple-icon-btn">
+              <svg class="apple-svg w-[18px] h-[18px]" viewBox="0 0 24 24" stroke="currentColor"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+            </button>
+          </div>
+          <form @submit.prevent="submitDuplicateTab" class="p-5 sm:p-6 overflow-y-auto flex flex-col gap-4 min-w-0">
+            <div class="apple-card p-4 sm:p-5 flex flex-col gap-4 min-w-0">
+              <div class="pb-3 border-b border-[rgba(41,37,38,0.08)] flex flex-col gap-1 min-w-0">
+                <span class="apple-field-label !mb-0">來源</span>
+                <p class="text-sm font-semibold text-[#292526] break-words m-0">{{ dupTabForm.sourceLabel }}</p>
+              </div>
+              <div class="min-w-0">
+                <label class="apple-field-label" for="dup-tab-name">頁籤</label>
+                <input id="dup-tab-name" v-model="dupTabForm.tabName" type="text" required placeholder="請輸入複製後的新頁籤名稱" class="apple-input">
+              </div>
+              <div class="min-w-0">
+                <label class="apple-field-label" for="dup-member-name">姓名</label>
+                <input id="dup-member-name" v-model="dupTabForm.name" type="text" placeholder="請填寫此頁籤對應姓名或品牌名稱" class="apple-input">
+              </div>
+              <div class="min-w-0">
+                <label class="apple-field-label" for="dup-member-email">信箱</label>
+                <input id="dup-member-email" v-model="dupTabForm.email" type="email" placeholder="選填，填寫後可用此信箱獨立登入" class="apple-input">
+              </div>
+              <div class="min-w-0">
+                <label class="apple-field-label" for="dup-member-pwd">密碼</label>
+                <div class="relative flex items-center gap-2 min-w-0">
+                  <input id="dup-member-pwd" v-model="dupTabForm.password" :type="showDupTabPwd ? 'text' : 'password'" placeholder="填寫信箱時請設定至少 6 碼密碼" class="apple-input">
+                  <button type="button" @click="showDupTabPwd = !showDupTabPwd" class="apple-icon-btn" :title="showDupTabPwd ? '隱藏密碼' : '顯示密碼'" :aria-label="showDupTabPwd ? '隱藏密碼' : '顯示密碼'">
+                    <svg v-if="showDupTabPwd" class="apple-svg w-[18px] h-[18px]" viewBox="0 0 24 24" stroke="currentColor"><path d="M17.94 17.94A10.1 10.1 0 0 1 12 20c-6.5 0-10-8-10-8a18.5 18.5 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A9.1 9.1 0 0 1 12 4c6.5 0 10 8 10 8a18.5 18.5 0 0 1-2.16 3.19"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+                    <svg v-else class="apple-svg w-[18px] h-[18px]" viewBox="0 0 24 24" stroke="currentColor"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"></path><circle cx="12" cy="12" r="2.8"></circle></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="flex flex-col gap-4 min-w-0">
+                <div class="min-w-0">
+                  <label class="apple-field-label" for="dup-view-ov">總覽</label>
+                  <div class="relative">
+                    <select id="dup-view-ov" v-model="dupTabForm.canViewOverview" class="apple-input !pr-9 text-xs font-semibold appearance-none cursor-pointer">
+                      <option value="關閉">關閉（不顯示總覽頁）</option>
+                      <option value="個人檢視權">個人檢視權（僅檢視本人數據）</option>
+                      <option value="全員檢視權">全員檢視權（唯讀檢視全員數據）</option>
+                      <option value="全員編輯權">全員編輯權（管理業務與權限）</option>
+                    </select>
+                    <svg class="apple-svg w-4 h-4 text-[#6E6E73] pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" stroke="currentColor"><path d="m6 9 6 6 6-6"></path></svg>
+                  </div>
+                </div>
+                <div class="min-w-0">
+                  <label class="apple-field-label" for="dup-edit-perm">名片</label>
+                  <div class="relative">
+                    <select id="dup-edit-perm" v-model="dupTabForm.editPermission" class="apple-input !pr-9 text-xs font-semibold appearance-none cursor-pointer">
+                      <option value="關閉">關閉（不開放名片頁）</option>
+                      <option value="個人檢視權">個人檢視權（僅瀏覽本人名片）</option>
+                      <option value="個人編輯權">個人編輯權（編輯本人名片）</option>
+                      <option value="全員檢視權">全員檢視權（唯讀瀏覽全員名片）</option>
+                      <option value="全員編輯權">全員編輯權（編輯全員名片）</option>
+                    </select>
+                    <svg class="apple-svg w-4 h-4 text-[#6E6E73] pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" stroke="currentColor"><path d="m6 9 6 6 6-6"></path></svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <p class="text-xs text-[#9E6865] bg-[#FDF6F5] rounded-2xl px-4 py-3 leading-relaxed">將完整複製個人頁與輪播頁設定，所有數據從 0 開始計算。</p>
+            <div class="flex items-center justify-end gap-5 pt-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold text-[#86868B]">取消</span>
+                <button type="button" @click="closeDuplicateTabModal" :disabled="isMutatingEnterprise" title="取消複製" aria-label="取消複製" class="apple-icon-btn !w-12 !h-12 !bg-white ring-1 ring-[rgba(41,37,38,0.08)]">
+                  <svg class="apple-svg w-5 h-5" viewBox="0 0 24 24" stroke="currentColor"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+                </button>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold text-[#9E6865]">{{ isMutatingEnterprise ? '複製中' : '複製' }}</span>
+                <button type="submit" :disabled="isMutatingEnterprise" title="確認複製頁籤" aria-label="確認複製頁籤" class="apple-icon-btn apple-icon-btn-rose !w-12 !h-12 shadow-sm">
+                  <svg v-if="isMutatingEnterprise" class="apple-svg w-5 h-5 animate-spin" viewBox="0 0 24 24" stroke="currentColor"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>
+                  <svg v-else class="apple-svg w-5 h-5" viewBox="0 0 24 24" stroke="currentColor"><path d="m5 12 4.5 4.5L19 7"></path></svg>
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </transition>
+
+    <transition name="fade">
       <div v-if="lightboxImage.show" @click.self="closeLightbox" class="fixed inset-0 bg-[#1C1C1E]/88 backdrop-blur-md z-[145] flex items-center justify-center p-4">
         <div class="relative max-w-2xl w-full flex flex-col items-center gap-3">
           <button type="button" @click="closeLightbox" title="關閉預覽" aria-label="關閉預覽" class="self-end apple-icon-btn !bg-white/15 !text-white hover:!bg-white/25">
@@ -2630,7 +2759,7 @@
       </div>
     </transition>
 
-    <a v-show="!isMediaModalOpen &amp;&amp; !isCropModalOpen &amp;&amp; !confirmModal.show &amp;&amp; !showAddMemberModal &amp;&amp; !showEditMemberModal &amp;&amp; !showResetPwdModal &amp;&amp; !showDeleteMemberModal &amp;&amp; !showSyncPermModal &amp;&amp; !lightboxImage.show"
+    <a v-show="!isMediaModalOpen &amp;&amp; !isCropModalOpen &amp;&amp; !confirmModal.show &amp;&amp; !showAddMemberModal &amp;&amp; !showEditMemberModal &amp;&amp; !showResetPwdModal &amp;&amp; !showDeleteMemberModal &amp;&amp; !showSyncPermModal &amp;&amp; !showDupTabModal &amp;&amp; !lightboxImage.show"
        href="https://lin.ee/UttK6WA"
        target="_blank"
        rel="noopener noreferrer"
@@ -2762,6 +2891,18 @@
         const deleteConfirmChecked = ref(false);
         const showSyncPermModal = ref(false);
         const syncPermTarget = ref({ memberId: '', displayLabel: '', canViewOverview: '關閉', editPermission: '個人編輯權' });
+        const showDupTabModal = ref(false);
+        const showDupTabPwd = ref(false);
+        const dupTabForm = ref({
+            sourceMemberId: '',
+            sourceLabel: '',
+            tabName: '',
+            name: '',
+            email: '',
+            password: '',
+            canViewOverview: '關閉',
+            editPermission: '個人編輯權'
+        });
         const lightboxImage = ref({ show: false, url: '', caption: '' });
 
         
@@ -2806,6 +2947,36 @@
             if (overviewData.value && typeof overviewData.value.activeMemberCount === 'number') return overviewData.value.activeMemberCount;
             return 0;
         });
+        const parseMaxMembersVal = (rawVal) => {
+            if (rawVal === null || rawVal === undefined) return null;
+            if (typeof rawVal === 'number') {
+                if (!isFinite(rawVal) || rawVal < 0) return null;
+                return Number.isInteger(rawVal) ? rawVal : null;
+            }
+            const normalized = String(rawVal)
+                .replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+                .replace(/[,\s]/g, '');
+            if (!normalized || !/^\d+(\.0+)?$/.test(normalized)) return null;
+            const n = Number(normalized);
+            return (isFinite(n) && n >= 0) ? n : null;
+        };
+        const enterpriseMaxMembers = computed(() => parseMaxMembersVal(currentUser.value ? currentUser.value.maxMembers : null));
+        const maxMembersLabel = computed(() => enterpriseMaxMembers.value !== null ? String(enterpriseMaxMembers.value) : '未設定');
+        const isAtMemberLimit = computed(() => enterpriseMaxMembers.value === null || activeMemberCount.value >= enterpriseMaxMembers.value);
+        const memberLimitWarningText = computed(() => {
+            if (enterpriseMaxMembers.value === null) {
+                return '尚未設定最大可增設在線業務上限，請先於試算表「會員資料最終版」AE 欄填寫上限數字。';
+            }
+            return '目前在線業務已達最大上限 ' + enterpriseMaxMembers.value + ' 位（' + activeMemberCount.value + '/' + enterpriseMaxMembers.value + '），無法再新增或複製，請先封存其他帳號或調高上限。';
+        });
+        const syncEnterpriseMaxMembers = (rawVal) => {
+            if (!currentUser.value) return;
+            const parsed = parseMaxMembersVal(rawVal);
+            if (currentUser.value.maxMembers !== parsed) {
+                currentUser.value.maxMembers = parsed;
+                safeStorage.set('ruby_user', JSON.stringify(sanitizeUserForStorage(currentUser.value)));
+            }
+        };
         const overviewActiveCountDisplay = computed(() => {
             if (overviewData.value && typeof overviewData.value.activeMemberCount === 'number') return overviewData.value.activeMemberCount;
             return activeMemberCount.value;
@@ -2849,6 +3020,7 @@
                 editPermission: role === 'boss' ? '全員編輯權' : (role === 'member' ? normalizeCardPerm(userObj.editPermission) : '個人編輯權'),
                 canViewOverview: role === 'boss' ? '全員編輯權' : (role === 'member' ? normalizeOverviewPerm(userObj.canViewOverview) : '關閉'),
                 bossIncludeInRank: userObj.bossIncludeInRank !== false,
+                maxMembers: parseMaxMembersVal(userObj.maxMembers),
                 enterpriseExpiryDate: userObj.enterpriseExpiryDate || ''
             };
         };
@@ -2920,6 +3092,7 @@
                     scope: data.overviewScope,
                     boss: data.bossIncludeInRank,
                     cnt: data.activeMemberCount,
+                    max: data.maxMembers,
                     labels: data.labels,
                     members: data.members,
                     timeline: data.timelineByMember,
@@ -2958,7 +3131,10 @@
                 enterpriseExpiryDate: meta.enterpriseExpiryDate || (currentUser.value ? currentUser.value.enterpriseExpiryDate : '') || '',
                 activeMemberCount: typeof meta.activeMemberCount === 'number'
                     ? meta.activeMemberCount
-                    : membersList.filter(m => m.role === 'member' && m.tabStatus !== '已封存').length
+                    : membersList.filter(m => m.role === 'member' && m.tabStatus !== '已封存').length,
+                maxMembers: Object.prototype.hasOwnProperty.call(meta, 'maxMembers')
+                    ? parseMaxMembersVal(meta.maxMembers)
+                    : enterpriseMaxMembers.value
             });
         };
 
@@ -3199,7 +3375,7 @@
         const activePaletteId = ref(null); 
         
         const loginForm = ref({ email: '', password: '' });
-        const regForm = ref({ name: '', email: '', referrer: '' });
+        const regForm = ref({ name: '', email: '', referrer: '', maxMembers: '' });
         const forgotForm = ref({ email: '' });
         
         const isLoading = ref(false);
@@ -3693,6 +3869,9 @@
                 const cached = readMembersSnapshot();
                 if (cached && cached.members.length > 0) {
                     enterpriseMembers.value = cached.members.map(normalizeMemberRecord);
+                    if (enterpriseMaxMembers.value === null && Object.prototype.hasOwnProperty.call(cached, 'maxMembers')) {
+                        syncEnterpriseMaxMembers(cached.maxMembers);
+                    }
                     if (typeof cached.bossIncludeInRank === 'boolean') {
                         overviewBossIncludeInRank.value = cached.bossIncludeInRank;
                     }
@@ -3703,6 +3882,9 @@
                 if (res && res.status === 'success' && res.data) {
                     const list = Array.isArray(res.data.members) ? res.data.members.map(normalizeMemberRecord) : [];
                     enterpriseMembers.value = list;
+                    if (Object.prototype.hasOwnProperty.call(res.data, 'maxMembers')) {
+                        syncEnterpriseMaxMembers(res.data.maxMembers);
+                    }
                     persistMembersSnapshot(list, res.data);
                     if (typeof res.data.bossIncludeInRank === 'boolean') {
                         overviewBossIncludeInRank.value = res.data.bossIncludeInRank;
@@ -4053,11 +4235,16 @@
             if (isOverviewActive.value) scheduleOverviewChartRender(false);
         });
 
-        const applyOverviewDataToState = (normalizedData) => {
+        const applyOverviewDataToState = (normalizedData, fromCache = false) => {
             overviewData.value = normalizedData;
             overviewBossIncludeInRank.value = normalizedData.bossIncludeInRank !== false;
             if (normalizedData.overviewScope !== 'self' && (isEnterpriseManager.value || canSwitchAllCards.value)) {
                 enterpriseMembers.value = normalizedData.members;
+                if (Object.prototype.hasOwnProperty.call(normalizedData, 'maxMembers')) {
+                    if (!fromCache || enterpriseMaxMembers.value === null) {
+                        syncEnterpriseMaxMembers(normalizedData.maxMembers);
+                    }
+                }
             }
             if (normalizedData.overviewScope === 'self') {
                 selectedDetailMemberId.value = currentUser.value.memberId;
@@ -4071,6 +4258,7 @@
             if (!isOverviewCapable.value || !currentUser.value) return;
             const forceRefresh = Boolean(opts.forceRefresh);
             const revalidateIfStale = Boolean(opts.revalidateIfStale);
+            const alwaysRevalidate = Boolean(opts.alwaysRevalidate);
             const mode = overviewTimeMode.value;
             const yr = overviewYear.value;
             const mo = overviewMonth.value;
@@ -4095,10 +4283,10 @@
 
             const hasCached = Boolean(!forceRefresh && memData);
             if (hasCached) {
-                applyOverviewDataToState(memData);
+                applyOverviewDataToState(memData, true);
                 isLoadingOverview.value = false;
                 const isFresh = (Date.now() - fetchedTs) < SWR_STALE_MS;
-                if (!revalidateIfStale || isFresh) return;
+                if (!alwaysRevalidate && (!revalidateIfStale || isFresh)) return;
             }
 
             const reqSeq = ++overviewRequestSeq.value;
@@ -4122,10 +4310,13 @@
                     overviewCacheByPeriod.value[cacheKey] = normalizedData;
                     persistOverviewSnapshot(cacheKey, normalizedData);
                     if (normalizedData.overviewScope !== 'self' && (isEnterpriseManager.value || canSwitchAllCards.value)) {
+                        if (Object.prototype.hasOwnProperty.call(normalizedData, 'maxMembers')) {
+                            syncEnterpriseMaxMembers(normalizedData.maxMembers);
+                        }
                         persistMembersSnapshot(normalizedMembers, normalizedData);
                     }
                     if (!silentBackground || nextSig !== prevSig) {
-                        applyOverviewDataToState(normalizedData);
+                        applyOverviewDataToState(normalizedData, false);
                     }
                 } else if (res && res.status === 'error' && !silentBackground) {
                     showToast(res.message || '載入總覽失敗', 'error');
@@ -4211,8 +4402,8 @@
         
         const openAddMemberModal = () => {
             if (!isEnterpriseManager.value) return;
-            if (activeMemberCount.value >= 20) {
-                showToast('目前在線業務已達 20 位上限，請先封存其他帳號後再新增。', 'warning');
+            if (isAtMemberLimit.value) {
+                showToast(memberLimitWarningText.value, 'warning', 5000);
                 return;
             }
             addMemberForm.value = { tabName: '', name: '', email: '', password: '', editPermission: '個人編輯權', canViewOverview: '關閉' };
@@ -4226,6 +4417,10 @@
         };
         const submitCreateMember = async () => {
             if (!isEnterpriseManager.value || isMutatingEnterprise.value) return;
+            if (isAtMemberLimit.value) {
+                showToast(memberLimitWarningText.value, 'warning', 5000);
+                return;
+            }
             const form = addMemberForm.value;
             if (!form.name.trim()) { showToast('請填寫業務姓名', 'error'); return; }
             if (!form.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
@@ -4249,13 +4444,16 @@
                     canViewOverview: normalizeOverviewPerm(form.canViewOverview)
                 });
                 if (res && res.status === 'success') {
+                    if (Object.prototype.hasOwnProperty.call(res, 'maxMembers')) {
+                        syncEnterpriseMaxMembers(res.maxMembers);
+                    }
                     closeAddMemberModal();
                     if (res.data) {
                         prependEnterpriseMemberToCaches(normalizeMemberRecord(res.data), res.activeMemberCount);
                     }
                     showToast('已建立業務帳號（未寄信），請自行提供帳密給業務');
                 } else {
-                    showToast((res && res.message) || '新增業務失敗', 'error');
+                    showToast((res && res.message) || '新增業務失敗', 'error', 5000);
                 }
             } finally {
                 isMutatingEnterprise.value = false;
@@ -4412,6 +4610,111 @@
             showSyncPermModal.value = false;
         };
 
+        const openDuplicateTabModal = (member) => {
+            if (!isEnterpriseManager.value || !member || !member.memberId) return;
+            if (isAtMemberLimit.value) {
+                showToast(memberLimitWarningText.value, 'warning', 5000);
+                return;
+            }
+            const srcLabel = member.displayLabel || member.tabName || member.name || member.memberId;
+            const isSourceBoss = member.role === 'boss';
+            dupTabForm.value = {
+                sourceMemberId: member.memberId,
+                sourceLabel: srcLabel,
+                tabName: srcLabel + '-副本',
+                name: member.name || srcLabel,
+                email: '',
+                password: '',
+                canViewOverview: isSourceBoss ? '關閉' : normalizeOverviewPerm(member.canViewOverview),
+                editPermission: isSourceBoss ? '個人編輯權' : normalizeCardPerm(member.editPermission)
+            };
+            showDupTabPwd.value = false;
+            showDupTabModal.value = true;
+        };
+
+        const closeDuplicateTabModal = () => {
+            showDupTabModal.value = false;
+            showDupTabPwd.value = false;
+            dupTabForm.value.password = '';
+        };
+
+        const submitDuplicateTab = async () => {
+            if (!isEnterpriseManager.value || isMutatingEnterprise.value) return;
+            if (isAtMemberLimit.value) {
+                showToast(memberLimitWarningText.value, 'warning', 5000);
+                return;
+            }
+            const form = dupTabForm.value;
+            const cleanTab = String(form.tabName || '').trim();
+            const cleanEmail = String(form.email || '').trim();
+            const cleanPwd = String(form.password || '');
+
+            if (!cleanTab) {
+                showToast('請輸入複製後的新頁籤名稱', 'error');
+                return;
+            }
+            if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+                showToast('請輸入正確的 Email 格式，或留空略過', 'error');
+                return;
+            }
+            if (cleanEmail && cleanPwd.length < 6) {
+                showToast('填寫獨立登入信箱時，密碼至少需 6 碼', 'error');
+                return;
+            }
+            if (!cleanEmail && cleanPwd) {
+                showToast('若要設定登入密碼，請先填寫登入信箱', 'error');
+                return;
+            }
+
+            isMutatingEnterprise.value = true;
+            try {
+                const res = await apiCall({
+                    action: 'duplicateEnterpriseTab',
+                    actorMemberId: currentUser.value.memberId,
+                    sourceMemberId: form.sourceMemberId,
+                    tabName: cleanTab,
+                    name: String(form.name || '').trim(),
+                    email: cleanEmail,
+                    password: cleanEmail ? cleanPwd : '',
+                    canViewOverview: normalizeOverviewPerm(form.canViewOverview),
+                    editPermission: normalizeCardPerm(form.editPermission)
+                });
+                if (res && res.status === 'success' && res.data) {
+                    const createdMember = normalizeMemberRecord(res.data);
+                    closeDuplicateTabModal();
+                    if (typeof prependEnterpriseMemberToCaches === 'function') {
+                        prependEnterpriseMemberToCaches(createdMember, res.activeMemberCount);
+                    } else {
+                        invalidateOverviewCache();
+                        await loadEnterpriseMembers();
+                        if (isOverviewActive.value) await loadEnterpriseOverview({ forceRefresh: true });
+                    }
+                    if (res.bundle && typeof persistCardSnapshot === 'function') {
+                        persistCardSnapshot(createdMember.memberId, res.bundle);
+                    }
+                    if (res.copyWarning) {
+                        showToast('已複製頁籤「' + createdMember.displayLabel + '」，數據從 0 開始（' + res.copyWarning + '）', 'warning', 5500);
+                    } else {
+                        showToast('已複製頁籤「' + createdMember.displayLabel + '」，數據從 0 開始計算');
+                    }
+                    if (canSwitchAllCards.value) {
+                        setTargetMemberState(createdMember);
+                        isOverviewActive.value = false;
+                        activeTab.value = 'profile';
+                        if (res.bundle && typeof applyCardBundleToState === 'function') {
+                            applyCardBundleToState(res.bundle, false);
+                        } else {
+                            loadDashboardData(createdMember.memberId);
+                        }
+                    }
+                } else {
+                    showToast((res && res.message) || '複製頁籤失敗', 'error');
+                }
+            } finally {
+                isMutatingEnterprise.value = false;
+            }
+        };
+
         const confirmSyncPermissions = async () => {
             if (!isEnterpriseManager.value || isMutatingEnterprise.value) return;
             const target = syncPermTarget.value;
@@ -4500,6 +4803,10 @@
             const prevTabStatus = member.tabStatus || '使用中';
             const prevStatus = member.status || '有效';
             const shouldArchive = prevTabStatus !== '已封存';
+            if (!shouldArchive && isAtMemberLimit.value) {
+                showToast(memberLimitWarningText.value, 'warning', 5000);
+                return;
+            }
             const nextTabStatus = shouldArchive ? '已封存' : '使用中';
             const nextStatus = shouldArchive ? '失效' : '有效';
             patchEnterpriseMemberInCaches(member.memberId, { tabStatus: nextTabStatus, status: nextStatus });
@@ -4596,6 +4903,7 @@
             if (e.key === 'Escape') {
                 if (lightboxImage.value.show) closeLightbox();
                 else if (showDeleteMemberModal.value) closeDeleteMemberModal();
+                else if (showDupTabModal.value) closeDuplicateTabModal();
                 else if (showSyncPermModal.value) closeSyncPermModal();
                 else if (showResetPwdModal.value) closeResetPwdModal();
                 else if (showEditMemberModal.value) closeEditMemberModal();
@@ -4647,7 +4955,8 @@
                 if (isSelfOnlyOv && needsMemberList) {
                     loadEnterpriseMembers();
                 }
-                loadEnterpriseOverview({ forceRefresh: false, revalidateIfStale: true });
+                
+                loadEnterpriseOverview({ forceRefresh: false, revalidateIfStale: true, alwaysRevalidate: true });
             } else if (hasCard) {
                 isOverviewActive.value = false;
                 activeTab.value = 'profile';
@@ -4725,13 +5034,24 @@
         };
 
         const handleRegister = async () => {
+            const parsedMax = parseMaxMembersVal(regForm.value.maxMembers);
+            if (parsedMax === null) {
+                showToast('請填寫最大可增設在線業務帳號數量（0 或正整數）', 'error', 4500);
+                return;
+            }
             isLoading.value = true;
             isRegSuccess.value = false;
             try {
-                const res = await apiCall({ action: 'register', ...regForm.value });
+                const res = await apiCall({
+                    action: 'register',
+                    name: regForm.value.name,
+                    email: regForm.value.email,
+                    referrer: regForm.value.referrer,
+                    maxMembers: parsedMax
+                });
                 if (res && res.status === 'success') {
                     isRegSuccess.value = true;
-                    regForm.value = { name: '', email: '', referrer: '' };
+                    regForm.value = { name: '', email: '', referrer: '', maxMembers: '' };
                 } else {
                     showToast((res && res.message) ? res.message : '註冊失敗，請稍後再試', 'error', 4500);
                 }
@@ -4765,6 +5085,7 @@
             closeResetPwdModal();
             closeDeleteMemberModal();
             closeSyncPermModal();
+            closeDuplicateTabModal();
             closeLightbox();
             showToast('已安全登出');
         };
@@ -5598,7 +5919,7 @@
           activeTargetMemberId, activeTargetProfileInfo, getActiveMemberId, isOverviewActive, isBoss, isOverviewSelfOnly, isEnterpriseManager, isOverviewCapable,
           canViewOwnCard, canSwitchAllCards, canEditAllCards, isAllPermissionsClosed, showEnterpriseTabBar,
           getOverviewPermSelectClass, getCardPermSelectClass, getOverviewPermBadgeClass, getCardPermBadgeClass,
-          enterpriseMembers, activeEnterpriseTabs, activeMemberCount, overviewActiveCountDisplay, isEditingOtherMember, isReadOnlyMember,
+          enterpriseMembers, activeEnterpriseTabs, activeMemberCount, enterpriseMaxMembers, maxMembersLabel, isAtMemberLimit, memberLimitWarningText, overviewActiveCountDisplay, isEditingOtherMember, isReadOnlyMember,
           switchToOverviewTab, switchToOwnCardTab, switchToMemberTab,
           overviewData, isLoadingOverview, isUpdatingBossRank, isMutatingEnterprise, overviewTimeMode, overviewYear, overviewMonth,
           showActive, showArchived, overviewBossIncludeInRank, selectedDetailMemberId, detailSearchQuery, detailSortBy, overviewChartCanvas,
@@ -5608,6 +5929,7 @@
           showEditMemberModal, editMemberForm, openEditMemberModal, closeEditMemberModal, submitUpdateMember,
           updateMemberOverviewPerm, updateMemberCardPerm,
           showSyncPermModal, syncPermTarget, syncTargetPreviewCount, openSyncPermModal, closeSyncPermModal, confirmSyncPermissions,
+          showDupTabModal, showDupTabPwd, dupTabForm, openDuplicateTabModal, closeDuplicateTabModal, submitDuplicateTab,
           showResetPwdModal, showResetPwd, resetPwdForm, openResetPwdModal, closeResetPwdModal, submitResetPwd,
           showDeleteMemberModal, deleteMemberTarget, deleteConfirmChecked, openDeleteMemberModal, closeDeleteMemberModal, confirmDeleteMember, toggleMemberArchive,
           lightboxImage, openLightbox, closeLightbox
